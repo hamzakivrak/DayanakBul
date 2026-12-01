@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:40:21.400Z",
+ "guncelleme": "2026-12-01T09:40:36.366Z",
  "kayitlar": [
   {
    "t": [
@@ -1366,6 +1366,20 @@
    "ts": 1796118017807,
    "kw": "kaldırma, periyodik kontrol,",
    "id": "14cof55"
+  },
+  {
+   "t": [
+    "bantl",
+    "periy",
+    "kontr",
+    "ibraz",
+    "edilm"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği, Madde: 7(3), EK-III, Madde: 2.2.1)",
+   "m": "İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği",
+   "ts": 1796118033280,
+   "kw": "bant, periyodik, kontrol, konveyör",
+   "id": "et4kuq"
   }
  ]
 }
