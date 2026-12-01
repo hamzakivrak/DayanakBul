@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:48:22.801Z",
+ "guncelleme": "2026-12-01T09:48:36.960Z",
  "kayitlar": [
   {
    "t": [
@@ -1484,6 +1484,19 @@
    "em": "İşveren; işyerinin değişik bölümlerindeki riskler ve çalışan sayılarını göz önünde bulundurarak dengeli dağılıma özen göstermek kaydıyla, çalışanlar arasında yapılacak seçim veya seçimle belirlenemediği durumda atama yoluyla, aşağıda belirtilen sayılarda çalışan temsilcisini görevlendirir:İki ile elli arasında çalışanı bulunan işyerlerinde bir.\nEllibir ile yüz arasında çalışanı bulunan işyerlerinde iki.\nYüzbir ile beşyüz arasında çalışanı bulunan işyerlerinde üç.\nBeşyüzbir ile bin arasında çalışanı bulunan işyerlerinde dört.\nBinbir ile ikibin arasında çalışanı bulunan işyerlerinde beş.\nİkibinbir ve üzeri çalışanı bulunan işyerlerinde altı.",
    "kw": "temsilci, görevlendirme",
    "id": "3kuhu5"
+  },
+  {
+   "t": [
+    "sagli",
+    "guven",
+    "kurul",
+    "topla"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İŞ SAĞLIĞI VE GÜVENLİĞİ KURULLARI HAKKINDA YÖNETMELİK, Madde: 9(1) a)",
+   "m": "İŞ SAĞLIĞI VE GÜVENLİĞİ KURULLARI HAKKINDA YÖNETMELİK",
+   "ts": 1796118514288,
+   "kw": "kurul, toplantı",
+   "id": "f8rtai"
   }
  ]
 }
