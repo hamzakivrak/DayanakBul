@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:39:56.061Z",
+ "guncelleme": "2026-12-01T09:40:07.251Z",
  "kayitlar": [
   {
    "t": [
@@ -1331,6 +1331,22 @@
    "em": "İşyerinin büyüklüğüne, yapılan işin özelliğine, işyerinde bulunan ekipmanlara, kullanılan maddelerin fiziksel ve kimyasal özelliklerine ve işyerinde bulunabilecek azami kişi sayısına göre, işyerinde etkili ve yeterli yangın söndürme ekipmanı ile gerektiğinde yangın detektörleri ve alarm sistemleri bulundurulur.",
    "kw": "yangın, algı",
    "id": "k5298e"
+  },
+  {
+   "t": [
+    "elekt",
+    "tesis",
+    "periy",
+    "kontr",
+    "rapor",
+    "ibraz",
+    "edilm"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği, Madde: 7(3), EK-III, Madde: 2.3.1)",
+   "m": "İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği",
+   "ts": 1796118004312,
+   "kw": "elektrik, topraklama, periyodik kontrol,",
+   "id": "1f8qil7"
   }
  ]
 }
