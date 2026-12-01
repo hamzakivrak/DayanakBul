@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:08:36.589Z",
+ "guncelleme": "2026-12-01T09:08:41.423Z",
  "kayitlar": [
   {
    "t": [
@@ -839,6 +839,27 @@
    "ts": 1796116113629,
    "kw": "yangın, algılama",
    "id": "1bf043z"
+  },
+  {
+   "t": [
+    "ana",
+    "tali",
+    "elekt",
+    "panol",
+    "secic",
+    "ilkes",
+    "gore",
+    "kacak",
+    "akim",
+    "rolel",
+    "tesis",
+    "edilm"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik, Madde: 5(1) a, EK-1, Madde: 8)",
+   "m": "İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik",
+   "ts": 1796116118590,
+   "kw": "kaçak, röle",
+   "id": "a9ihq3"
   }
  ]
 }
