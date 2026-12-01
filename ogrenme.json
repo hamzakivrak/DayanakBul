@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:26:17.072Z",
+ "guncelleme": "2026-12-01T09:26:21.234Z",
  "kayitlar": [
   {
    "t": [
@@ -1068,6 +1068,19 @@
    "em": "İşveren acil durum planlarını hazırlar ve tatbikatların yapılmasını sağlar.",
    "kw": "tatbikat, acil",
    "id": "xio6x6"
+  },
+  {
+   "t": [
+    "ilkya",
+    "serti",
+    "calis",
+    "bulun"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İşyerlerinde Acil Durumlar Hakkında Yönetmelik, Madde: 5(1) d)",
+   "m": "İşyerlerinde Acil Durumlar Hakkında Yönetmelik",
+   "ts": 1796117178651,
+   "kw": "ilk yardım, yönetmeli,",
+   "id": "d0owxg"
   }
  ]
 }
