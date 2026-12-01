@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:35:51.619Z",
+ "guncelleme": "2026-12-01T09:38:41.583Z",
  "kayitlar": [
   {
    "t": [
@@ -1242,6 +1242,22 @@
    "ts": 1796117749028,
    "kw": "korkul, düşme, yüksek",
    "id": "en4nx"
+  },
+  {
+   "t": [
+    "elekt",
+    "pano",
+    "onler",
+    "zemin",
+    "yalit",
+    "malze",
+    "bulun"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik, Madde: 5(1) a, EK-1, Madde: 4)",
+   "m": "İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik",
+   "ts": 1796117918746,
+   "kw": "yalıt, bina, elektrik, proje, tesis",
+   "id": "s95600"
   }
  ]
 }
