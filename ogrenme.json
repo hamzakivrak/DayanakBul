@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:12:13.371Z",
+ "guncelleme": "2026-12-01T09:12:17.768Z",
  "kayitlar": [
   {
    "t": [
@@ -910,6 +910,19 @@
    "ts": 1796116330796,
    "kw": "patlamadan korunma dokumanı, hazırlanır",
    "id": "1xow8t7"
+  },
+  {
+   "t": [
+    "boya",
+    "bolum",
+    "haval",
+    "yapil"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik, Madde: 5(1) a, EK-1, Madde: 16)",
+   "m": "İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik",
+   "ts": 1796116335078,
+   "kw": "kaynak, havalandırma",
+   "id": "1h0bf3w"
   }
  ]
 }
