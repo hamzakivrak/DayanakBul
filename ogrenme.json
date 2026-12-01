@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:48:44.181Z",
+ "guncelleme": "2026-12-01T09:48:50.510Z",
  "kayitlar": [
   {
    "t": [
@@ -1523,6 +1523,23 @@
    "ts": 1796118521583,
    "kw": "eğitim, belge",
    "id": "1gecxs2"
+  },
+  {
+   "t": [
+    "calis",
+    "sagli",
+    "tetki",
+    "yapti",
+    "giris",
+    "muaye",
+    "rapor",
+    "duzen"
+   ],
+   "d": "(6331 Sayılı İŞ SAĞLIĞI VE GÜVENLİĞİ KANUNU, Madde: 15(1) b)",
+   "m": "6331 Sayılı İŞ SAĞLIĞI VE GÜVENLİĞİ KANUNU",
+   "ts": 1796118527682,
+   "kw": "sağlık raporu",
+   "id": "14aml01"
   }
  ]
 }
