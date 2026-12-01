@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:44:58.576Z",
+ "guncelleme": "2026-12-01T09:45:19.591Z",
  "kayitlar": [
   {
    "t": [
@@ -1450,6 +1450,21 @@
    "em": "İşveren, risk değerlendirmesi sonucuna göre belirlenen periyodik aralıklarla toz ölçümlerinin yapılmasını sağlar.",
    "kw": "toz, ölçüm",
    "id": "1flbfeq"
+  },
+  {
+   "t": [
+    "ilk",
+    "yardi",
+    "serti",
+    "olan",
+    "calis",
+    "bulun"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İşyerlerinde Acil Durumlar Hakkında Yönetmelik, Madde: 5(1) d)",
+   "m": "İşyerlerinde Acil Durumlar Hakkında Yönetmelik",
+   "ts": 1796118316919,
+   "kw": "ilk yardım, destek elemanı",
+   "id": "h3cpw5"
   }
  ]
 }
