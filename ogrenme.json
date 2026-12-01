@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:34:29.865Z",
+ "guncelleme": "2026-12-01T09:35:07.093Z",
  "kayitlar": [
   {
    "t": [
@@ -1200,6 +1200,22 @@
    "ts": 1796117667237,
    "kw": "uyarı, levha, ikaz, gerekli",
    "id": "i6xc1k"
+  },
+  {
+   "t": [
+    "akary",
+    "tanki",
+    "etraf",
+    "tasma",
+    "havuz",
+    "bulun"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik, Madde: 5(1) a, EK-1, Madde: 57)",
+   "m": "İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik",
+   "ts": 1796117704106,
+   "em": "İşyerlerinde atık ve birikinti suların aktığı ve toplandığı yerler, özel veya genel bir kanalizasyona veya fosseptiğe bağlanır ve uygun bir kapak ile örtülür, bu yerlerin çalışılan mahalden yeteri kadar uzakta bulunması sağlanır. Atık su kanalizasyon kotunun kurtarmadığı durumlarda ise cebri olarak drenaj yapılarak taşmanın önlenmesi sağlanmalıdır.",
+   "kw": "tank, taşma",
+   "id": "9qccon"
   }
  ]
 }
