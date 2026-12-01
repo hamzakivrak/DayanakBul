@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:15:19.847Z",
+ "guncelleme": "2026-12-01T09:15:53.261Z",
  "kayitlar": [
   {
    "t": [
@@ -959,6 +959,20 @@
    "ed": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, Çalışanların Patlayıcı Ortamların Tehlikelerinden Korunması Hakkında Yönetmelik, Madde: 9(1) b, Ek-2)",
    "kw": "elektrik, patlayıcı, ortam",
    "id": "17ao96v"
+  },
+  {
+   "t": [
+    "acil",
+    "cikis",
+    "yonle",
+    "isare",
+    "bulun"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik, Madde: 5(1) a, EK-1, Madde: 10 e)",
+   "m": "İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik",
+   "ts": 1796116550471,
+   "kw": "acil, işaret",
+   "id": "1ov35i7"
   }
  ]
 }
