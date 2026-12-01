@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T08:33:28.520Z",
+ "guncelleme": "2026-12-01T08:37:28.390Z",
  "kayitlar": [
   {
    "t": [
@@ -670,6 +670,22 @@
    "ts": 1796114005905,
    "kw": "elektrik kablosu,  temas, elektrik",
    "id": "acm343"
+  },
+  {
+   "t": [
+    "elekt",
+    "panol",
+    "tozla",
+    "vaziy",
+    "olup",
+    "temiz",
+    "yapil"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik, Madde: 5(1) a, EK-1, Madde: 4)",
+   "m": "İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik",
+   "ts": 1796114245457,
+   "kw": "elektrik panosu, temizlik",
+   "id": "1vy200c"
   }
  ]
 }
