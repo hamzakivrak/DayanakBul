@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:40:39.313Z",
+ "guncelleme": "2026-12-01T09:40:42.967Z",
  "kayitlar": [
   {
    "t": [
@@ -1395,6 +1395,21 @@
    "ts": 1796118036689,
    "kw": "jeneratör, ekipman, periyodik kontrol",
    "id": "1tl5c4m"
+  },
+  {
+   "t": [
+    "kompr",
+    "periy",
+    "kontr",
+    "rapor",
+    "ibraz",
+    "edilm"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği, Madde: 7(3), EK-III, Madde: 2.1.1)",
+   "m": "İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği",
+   "ts": 1796118040142,
+   "kw": "tank, ekipman, periyodik kontrol",
+   "id": "2cr3yx"
   }
  ]
 }
