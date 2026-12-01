@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:34:10.661Z",
+ "guncelleme": "2026-12-01T09:34:29.865Z",
  "kayitlar": [
   {
    "t": [
@@ -1185,6 +1185,21 @@
    "ts": 1796117647945,
    "kw": "korkuluk, sabit",
    "id": "om40et"
+  },
+  {
+   "t": [
+    "topla",
+    "alani",
+    "etraf",
+    "uyari",
+    "levha",
+    "asilm"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, Sağlık ve Güvenlik İşaretleri Yönetmeliği, Madde: 5(1))",
+   "m": "Sağlık ve Güvenlik İşaretleri Yönetmeliği",
+   "ts": 1796117667237,
+   "kw": "uyarı, levha, ikaz, gerekli",
+   "id": "i6xc1k"
   }
  ]
 }
