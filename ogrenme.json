@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-11-22T17:46:47.848Z",
+ "guncelleme": "2026-12-01T08:33:19.017Z",
  "kayitlar": [
   {
    "t": [
@@ -608,6 +608,47 @@
    "ts": 1795369605387,
    "kw": "antistatik, patlama, önlem, donanım",
    "id": "1wcsfxs"
+  },
+  {
+   "t": [
+    "yikam",
+    "eleme",
+    "tesis",
+    "koruy",
+    "olmay",
+    "kayis",
+    "kasna",
+    "bant",
+    "tambu",
+    "kapli",
+    "aksam",
+    "bulun"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği, Madde: 6(1) a (Alt Atıflar: Madde: 6(1) b, Madde: 10(1) a), EK-I, Madde: 2.8)",
+   "m": "İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği",
+   "ts": 1796113996002,
+   "kw": "temas, koruyucu",
+   "id": "1vla3ht"
+  },
+  {
+   "t": [
+    "tesis",
+    "genel",
+    "icin",
+    "tamir",
+    "bakim",
+    "surec",
+    "kulla",
+    "nitel",
+    "etike",
+    "prose",
+    "olust"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği, Madde: 6(1) a (Alt Atıflar: Madde: 6(1) b, Madde: 10(1) a), EK-I, Madde: 2.13)",
+   "m": "İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği",
+   "ts": 1796113998722,
+   "kw": "etiketleme, kilitleme, durdur, bakım",
+   "id": "1ui3ni1"
   }
  ]
 }
