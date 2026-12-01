@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:32:39.064Z",
+ "guncelleme": "2026-12-01T09:33:39.623Z",
  "kayitlar": [
   {
    "t": [
@@ -1149,6 +1149,25 @@
    "ts": 1796117556110,
    "kw": "konveyör, önlem",
    "id": "1iyida5"
+  },
+  {
+   "t": [
+    "isyer",
+    "genel",
+    "ana",
+    "tali",
+    "elekt",
+    "panol",
+    "kacak",
+    "akim",
+    "rolel",
+    "bulun"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik, Madde: 5(1) a, EK-1, Madde: 8)",
+   "m": "İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik",
+   "ts": 1796117616654,
+   "kw": "kaçak akım, röle",
+   "id": "qjb0ox"
   }
  ]
 }
