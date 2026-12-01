@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T08:40:32.216Z",
+ "guncelleme": "2026-12-01T08:44:22.409Z",
  "kayitlar": [
   {
    "t": [
@@ -754,6 +754,25 @@
    "ts": 1796114429307,
    "kw": "uyarı, levha, ikaz, gerekli",
    "id": "xf79r5"
+  },
+  {
+   "t": [
+    "yatak",
+    "yemek",
+    "idari",
+    "binad",
+    "yangi",
+    "algil",
+    "uyari",
+    "siste",
+    "mevcu",
+    "degil"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik, Madde: 5(1) a, EK-1, Madde: 11)",
+   "m": "İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik",
+   "ts": 1796114659357,
+   "kw": "yangın, algılama",
+   "id": "1j23n8e"
   }
  ]
 }
