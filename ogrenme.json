@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:20:48.370Z",
+ "guncelleme": "2026-12-01T09:21:01.192Z",
  "kayitlar": [
   {
    "t": [
@@ -1015,6 +1015,23 @@
    "ed": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği, Madde: 7(3), Ek-III, Madde: 2.2.1)",
    "kw": "kaldırma, ekipman, periyodik, kontrol",
    "id": "djzswk"
+  },
+  {
+   "t": [
+    "yangi",
+    "sondu",
+    "ekipm",
+    "periy",
+    "kontr",
+    "rapor",
+    "ibraz",
+    "edilm"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği, Madde: 7(3), EK-III, Madde: 2.3.1)",
+   "m": "İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği",
+   "ts": 1796116858499,
+   "kw": "yangın, söndürme, ekipman, periyodik, kontrol",
+   "id": "yga6gx"
   }
  ]
 }
