@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:39:04.176Z",
+ "guncelleme": "2026-12-01T09:39:45.008Z",
  "kayitlar": [
   {
    "t": [
@@ -1291,6 +1291,25 @@
    "ts": 1796117941225,
    "kw": "elektrik, temas, proje",
    "id": "18ss2vw"
+  },
+  {
+   "t": [
+    "isyer",
+    "calis",
+    "alani",
+    "yakit",
+    "tanki",
+    "kapsa",
+    "parat",
+    "tesis",
+    "edilm"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik, Madde: 5(1) a, EK-1, Madde: 9)",
+   "m": "İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik",
+   "ts": 1796117982095,
+   "em": "Parlayıcı, patlayıcı, tehlikeli ve zararlı maddelerin üretildiği, işlendiği ve depolandığı yerlerde, yüksek bina ve bacalar ile direk veya sivri çıkıntılar gibi yüksek yerler bulunan binalarda, yıldırıma karşı yürürlükteki mevzuatın öngördüğü tedbirler alınır ve tesisler kurulur. Acil çıkış yolları ve kapıları",
+   "kw": "paratoner, yıldırım, önlem",
+   "id": "fmjll7"
   }
  ]
 }
