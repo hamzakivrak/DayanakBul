@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T08:38:12.644Z",
+ "guncelleme": "2026-12-01T08:40:32.216Z",
  "kayitlar": [
   {
    "t": [
@@ -737,6 +737,23 @@
    "ts": 1796114290071,
    "kw": "yükleyici, ikaz, siren, ışıklı, sesli",
    "id": "s5cvaa"
+  },
+  {
+   "t": [
+    "topla",
+    "alani",
+    "etraf",
+    "uyari",
+    "ikaz",
+    "levha",
+    "yer",
+    "almam"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, Sağlık ve Güvenlik İşaretleri Yönetmeliği, Madde: 5(1))",
+   "m": "Sağlık ve Güvenlik İşaretleri Yönetmeliği",
+   "ts": 1796114429307,
+   "kw": "uyarı, levha, ikaz, gerekli",
+   "id": "xf79r5"
   }
  ]
 }
