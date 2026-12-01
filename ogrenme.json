@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:15:53.261Z",
+ "guncelleme": "2026-12-01T09:16:55.419Z",
  "kayitlar": [
   {
    "t": [
@@ -973,6 +973,30 @@
    "ts": 1796116550471,
    "kw": "acil, işaret",
    "id": "1ov35i7"
+  },
+  {
+   "t": [
+    "adet",
+    "yatay",
+    "daire",
+    "bantl",
+    "freze",
+    "cnc",
+    "dikey",
+    "matka",
+    "tezga",
+    "periy",
+    "kontr",
+    "rapor",
+    "ibraz",
+    "edilm"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği, Madde: 7(3), EK-III, Madde: 2.4.1)",
+   "m": "İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği",
+   "ts": 1796116612415,
+   "em": "Tezgâhların periyodik kontrolleri yetkili olan; makine mühendisleri, mekatronik mühendisleri, metalürji ve malzeme mühendisleri, imalat mühendisleri, makine veya metal eğitimi bölümü mezunu teknik öğretmenler, makine tekniker veya yüksek teknikerleri tarafından yapılır. Bir kısım tezgâhların periyodik kontrol kriterleri ve kontrol süreleri Tablo-4’te belirtilmiştir.",
+   "kw": "tezgah, periyodik, kontrol",
+   "id": "mmdekv"
   }
  ]
 }
