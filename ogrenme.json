@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:21:05.023Z",
+ "guncelleme": "2026-12-01T09:26:17.072Z",
  "kayitlar": [
   {
    "t": [
@@ -1049,6 +1049,25 @@
    "ts": 1796116862288,
    "kw": "kaldırma, ekipman, periyodik, kontrol",
    "id": "zk0yk6"
+  },
+  {
+   "t": [
+    "isyer",
+    "acil",
+    "durum",
+    "tatbi",
+    "yapil",
+    "yonel",
+    "belge",
+    "ibraz",
+    "edilm"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İşyerlerinde Acil Durumlar Hakkında Yönetmelik, Madde: 5(1) ç)",
+   "m": "İşyerlerinde Acil Durumlar Hakkında Yönetmelik",
+   "ts": 1796117174238,
+   "em": "İşveren acil durum planlarını hazırlar ve tatbikatların yapılmasını sağlar.",
+   "kw": "tatbikat, acil",
+   "id": "xio6x6"
   }
  ]
 }
