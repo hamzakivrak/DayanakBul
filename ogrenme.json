@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T08:37:33.710Z",
+ "guncelleme": "2026-12-01T08:37:53.809Z",
  "kayitlar": [
   {
    "t": [
@@ -704,6 +704,23 @@
    "ts": 1796114251048,
    "kw": "kaçak akım, röle",
    "id": "3l5kkl"
+  },
+  {
+   "t": [
+    "bant",
+    "konve",
+    "acil",
+    "durdu",
+    "terti",
+    "calis",
+    "vaziy",
+    "degil"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği, Madde: 6(1) a (Alt Atıflar: Madde: 6(1) b, Madde: 10(1) a), EK-I, Madde: 3.1.6 c)",
+   "m": "İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği",
+   "ts": 1796114270837,
+   "kw": "konveyör, acil durdurma",
+   "id": "1gbar7f"
   }
  ]
 }
