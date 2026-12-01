@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T08:37:53.809Z",
+ "guncelleme": "2026-12-01T08:38:12.644Z",
  "kayitlar": [
   {
    "t": [
@@ -721,6 +721,22 @@
    "ts": 1796114270837,
    "kw": "konveyör, acil durdurma",
    "id": "1gbar7f"
+  },
+  {
+   "t": [
+    "geri",
+    "vites",
+    "ikaz",
+    "sesi",
+    "calis",
+    "yukle",
+    "mevcu"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği, Madde: 6(1) a (Alt Atıflar: Madde: 6(1) b, Madde: 10(1) a), EK-I, Madde: 2.1.3)",
+   "m": "İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği",
+   "ts": 1796114290071,
+   "kw": "yükleyici, ikaz, siren, ışıklı, sesli",
+   "id": "s5cvaa"
   }
  ]
 }
