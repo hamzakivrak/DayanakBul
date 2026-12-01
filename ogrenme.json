@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:40:42.967Z",
+ "guncelleme": "2026-12-01T09:40:56.827Z",
  "kayitlar": [
   {
    "t": [
@@ -1410,6 +1410,19 @@
    "ts": 1796118040142,
    "kw": "tank, ekipman, periyodik kontrol",
    "id": "2cr3yx"
+  },
+  {
+   "t": [
+    "gurul",
+    "maruz",
+    "olcum",
+    "yapil"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, ÇALIŞANLARIN GÜRÜLTÜ İLE İLGİLİ RİSKLERDEN KORUNMALARINA DAİR YÖNETMELİK, Madde: 6(1))",
+   "m": "ÇALIŞANLARIN GÜRÜLTÜ İLE İLGİLİ RİSKLERDEN KORUNMALARINA DAİR YÖNETMELİK",
+   "ts": 1796118053805,
+   "kw": "gürült, risk",
+   "id": "1437gqy"
   }
  ]
 }
