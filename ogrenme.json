@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:26:30.627Z",
+ "guncelleme": "2026-12-01T09:27:00.267Z",
  "kayitlar": [
   {
    "t": [
@@ -1100,6 +1100,33 @@
    "ts": 1796117187570,
    "kw": "sağlık muayenelerinin",
    "id": "sk467p"
+  },
+  {
+   "t": [
+    "cihan",
+    "yol",
+    "merve",
+    "celik",
+    "omer",
+    "enez",
+    "sema",
+    "ozer",
+    "isiml",
+    "calis",
+    "sagli",
+    "guven",
+    "egiti",
+    "veril",
+    "yonel",
+    "belge",
+    "ibraz",
+    "edilm"
+   ],
+   "d": "(6331 Sayılı İŞ SAĞLIĞI VE GÜVENLİĞİ KANUNU, Madde: 17(1))",
+   "m": "6331 Sayılı İŞ SAĞLIĞI VE GÜVENLİĞİ KANUNU",
+   "ts": 1796117217538,
+   "kw": "eğitim, belge",
+   "id": "99slvl"
   }
  ]
 }
