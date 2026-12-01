@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:12:03.593Z",
+ "guncelleme": "2026-12-01T09:12:13.371Z",
  "kayitlar": [
   {
    "t": [
@@ -893,6 +893,23 @@
    "ts": 1796116323362,
    "kw": "asansör, kapı, sensör",
    "id": "fjdktz"
+  },
+  {
+   "t": [
+    "boya",
+    "bolum",
+    "icin",
+    "patla",
+    "korun",
+    "dokum",
+    "ibraz",
+    "edilm"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, ÇALIŞANLARIN PATLAYICI ORTAMLARIN TEHLİKELERİNDEN KORUNMASI HAKKINDA YÖNETMELİK, Madde: 10(3))",
+   "m": "ÇALIŞANLARIN PATLAYICI ORTAMLARIN TEHLİKELERİNDEN KORUNMASI HAKKINDA YÖNETMELİK",
+   "ts": 1796116330796,
+   "kw": "patlamadan korunma dokumanı, hazırlanır",
+   "id": "1xow8t7"
   }
  ]
 }
