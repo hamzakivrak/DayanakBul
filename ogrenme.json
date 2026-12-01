@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:35:07.093Z",
+ "guncelleme": "2026-12-01T09:35:45.586Z",
  "kayitlar": [
   {
    "t": [
@@ -1216,6 +1216,18 @@
    "em": "İşyerlerinde atık ve birikinti suların aktığı ve toplandığı yerler, özel veya genel bir kanalizasyona veya fosseptiğe bağlanır ve uygun bir kapak ile örtülür, bu yerlerin çalışılan mahalden yeteri kadar uzakta bulunması sağlanır. Atık su kanalizasyon kotunun kurtarmadığı durumlarda ise cebri olarak drenaj yapılarak taşmanın önlenmesi sağlanmalıdır.",
    "kw": "tank, taşma",
    "id": "9qccon"
+  },
+  {
+   "t": [
+    "akary",
+    "tanki",
+    "topra"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği, Madde: 6(1) a (Alt Atıflar: Madde: 6(1) b, Madde: 10(1) a), EK-I, Madde: 2.19)",
+   "m": "İş Ekipmanlarının Kullanımında Sağlık ve Güvenlik Şartları Yönetmeliği",
+   "ts": 1796117742766,
+   "kw": "topraklama, elektrik, temas",
+   "id": "64r9o4"
   }
  ]
 }
