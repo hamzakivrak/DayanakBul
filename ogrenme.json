@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:39:45.008Z",
+ "guncelleme": "2026-12-01T09:39:56.061Z",
  "kayitlar": [
   {
    "t": [
@@ -1310,6 +1310,27 @@
    "em": "Parlayıcı, patlayıcı, tehlikeli ve zararlı maddelerin üretildiği, işlendiği ve depolandığı yerlerde, yüksek bina ve bacalar ile direk veya sivri çıkıntılar gibi yüksek yerler bulunan binalarda, yıldırıma karşı yürürlükteki mevzuatın öngördüğü tedbirler alınır ve tesisler kurulur. Acil çıkış yolları ve kapıları",
    "kw": "paratoner, yıldırım, önlem",
    "id": "fmjll7"
+  },
+  {
+   "t": [
+    "yemek",
+    "yatak",
+    "olara",
+    "kulla",
+    "bolum",
+    "yangi",
+    "algil",
+    "uyari",
+    "siste",
+    "tesis",
+    "edilm"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik, Madde: 5(1) a, EK-1, Madde: 11)",
+   "m": "İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik",
+   "ts": 1796117993404,
+   "em": "İşyerinin büyüklüğüne, yapılan işin özelliğine, işyerinde bulunan ekipmanlara, kullanılan maddelerin fiziksel ve kimyasal özelliklerine ve işyerinde bulunabilecek azami kişi sayısına göre, işyerinde etkili ve yeterli yangın söndürme ekipmanı ile gerektiğinde yangın detektörleri ve alarm sistemleri bulundurulur.",
+   "kw": "yangın, algı",
+   "id": "k5298e"
   }
  ]
 }
