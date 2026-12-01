@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:38:41.583Z",
+ "guncelleme": "2026-12-01T09:38:45.726Z",
  "kayitlar": [
   {
    "t": [
@@ -1258,6 +1258,23 @@
    "ts": 1796117918746,
    "kw": "yalıt, bina, elektrik, proje, tesis",
    "id": "s95600"
+  },
+  {
+   "t": [
+    "beton",
+    "silos",
+    "merdi",
+    "icin",
+    "dikey",
+    "yasam",
+    "hatla",
+    "olust"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik, Madde: 5(1) a, EK-1, Madde: 39)",
+   "m": "İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik",
+   "ts": 1796117923102,
+   "kw": "düşme, yüksek",
+   "id": "10y1hj8"
   }
  ]
 }
