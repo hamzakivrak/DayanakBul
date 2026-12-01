@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:15:09.223Z",
+ "guncelleme": "2026-12-01T09:15:19.847Z",
  "kayitlar": [
   {
    "t": [
@@ -936,10 +936,29 @@
    ],
    "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, ÇALIŞANLARIN PATLAYICI ORTAMLARIN TEHLİKELERİNDEN KORUNMASI HAKKINDA YÖNETMELİK, Madde: 9(1) b (Alt Atıflar: Madde: 10(2) ç), EK-3)",
    "m": "ÇALIŞANLARIN PATLAYICI ORTAMLARIN TEHLİKELERİNDEN KORUNMASI HAKKINDA YÖNETMELİK",
-   "ts": 1796116506126,
+   "ts": 1796116516058,
    "ed": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, Çalışanların Patlayıcı Ortamların Tehlikelerinden Korunması Hakkında Yönetmelik, Madde: 9(1) b, Ek-2)",
    "kw": "elektrik, patlayıcı, ortam",
-   "id": "1jvfh23"
+   "id": "1jvfh23",
+   "silindi": true
+  },
+  {
+   "t": [
+    "boya",
+    "bolum",
+    "elekt",
+    "ekipm",
+    "atex",
+    "ozell",
+    "degil"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, ÇALIŞANLARIN PATLAYICI ORTAMLARIN TEHLİKELERİNDEN KORUNMASI HAKKINDA YÖNETMELİK, Madde: 9(1) b (Alt Atıflar: Madde: 10(2) ç), EK-3)",
+   "m": "ÇALIŞANLARIN PATLAYICI ORTAMLARIN TEHLİKELERİNDEN KORUNMASI HAKKINDA YÖNETMELİK",
+   "ts": 1796116519300,
+   "em": "Risk değerlendirmesine göre hazırlanan patlamadan korunma dokümanında aksi belirtilmemesi halinde patlayıcı ortam oluşabilecek tüm yerlerdeki ekipman ve koruyucu sistemler, Muhtemel Patlayıcı Ortamda Kullanılan Teçhizat ve Koruyucu Sistemlerle İlgili Yönetmelikte (94/9/AT) belirtilen kategorilere göre seçilir.\n Özellikle gazlar, buharlar, sisler ve tozlar için aşağıda belirtilen bölgelerde, karşılarında verilen kategorideki ekipman kullanılır.\n Bölge 0 veya Bölge 20: Kategori 1 ekipman,\n Bölge 1 veya Bölge 21: Kategori 1 veya 2 ekipman,\n Bölge 2 veya Bölge 22: Kategori 1, 2 veya 3 ekipman.\n Not:\n Patlayıcı ortam oluşma ihtimali bulunan yerlerde 26/12/2003 tarihinden sonra üretilen veya işyerinde kullanılan iş ekipmanları Ek-2’de belirtilen asgari gerekleri ve bu ekte belirtilen kriterleri karşılamak zorundadır.",
+   "ed": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, Çalışanların Patlayıcı Ortamların Tehlikelerinden Korunması Hakkında Yönetmelik, Madde: 9(1) b, Ek-2)",
+   "kw": "elektrik, patlayıcı, ortam",
+   "id": "17ao96v"
   }
  ]
 }
