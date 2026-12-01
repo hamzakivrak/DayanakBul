@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:27:00.267Z",
+ "guncelleme": "2026-12-01T09:32:39.064Z",
  "kayitlar": [
   {
    "t": [
@@ -1127,6 +1127,28 @@
    "ts": 1796117217538,
    "kw": "eğitim, belge",
    "id": "99slvl"
+  },
+  {
+   "t": [
+    "konve",
+    "banta",
+    "altin",
+    "malze",
+    "dusme",
+    "engel",
+    "onlem",
+    "alinm",
+    "bant",
+    "alti",
+    "izgar",
+    "surek",
+    "mevcu"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik, Madde: 5(1) a, EK-1, Madde: 39)",
+   "m": "İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik",
+   "ts": 1796117556110,
+   "kw": "konveyör, önlem",
+   "id": "1iyida5"
   }
  ]
 }
