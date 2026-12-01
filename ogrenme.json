@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:01:02.996Z",
+ "guncelleme": "2026-12-01T09:03:21.583Z",
  "kayitlar": [
   {
    "t": [
@@ -809,6 +809,20 @@
    "em": "(Değişik:RG-18/12/2014-29209) İşyeri hekimleri, bu Yönetmelikte belirtilen görevlerini yerine getirmek için aşağıda belirtilen sürelerde görev yaparlar:Az tehlikeli sınıfta yer alanlarda, çalışan başına ayda en az 5 dakika.\nTehlikeli sınıfta yer alanlarda, çalışan başına ayda en az 10 dakika.\nÇok tehlikeli sınıfta yer alanlarda, çalışan başına ayda en az 15 dakika.",
    "kw": "dakika, süre, tehlike",
    "id": "ee3zg"
+  },
+  {
+   "t": [
+    "calis",
+    "sagli",
+    "tetki",
+    "yapti"
+   ],
+   "d": "(6331 Sayılı İŞ SAĞLIĞI VE GÜVENLİĞİ KANUNU, Madde: 15(1) b)",
+   "m": "6331 Sayılı İŞ SAĞLIĞI VE GÜVENLİĞİ KANUNU",
+   "ts": 1796115801482,
+   "kw": "tetkik, kanun",
+   "id": "axeqqg",
+   "silindi": true
   }
  ]
 }
