@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-01T09:38:45.726Z",
+ "guncelleme": "2026-12-01T09:39:04.176Z",
  "kayitlar": [
   {
    "t": [
@@ -1275,6 +1275,22 @@
    "ts": 1796117923102,
    "kw": "düşme, yüksek",
    "id": "10y1hj8"
+  },
+  {
+   "t": [
+    "kapag",
+    "acik",
+    "vaziy",
+    "bulun",
+    "elekt",
+    "panol",
+    "mevcu"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik, Madde: 5(1) a, EK-1, Madde: 4)",
+   "m": "İşyeri Bina ve Eklentilerinde Alınacak Sağlık ve Güvenlik Önlemlerine İlişkin Yönetmelik",
+   "ts": 1796117941225,
+   "kw": "elektrik, temas, proje",
+   "id": "18ss2vw"
   }
  ]
 }
