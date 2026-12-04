@@ -1534,6 +1534,14 @@
             });
         }
 
+        // Hiç numara yoksa: her paragraf (boş satırla ayrılmış blok, yoksa her dolu satır) sıra numarasıyla ayrı ihlal olur
+        const doluSatirlar = lines.filter(l => l.trim());
+        if (doluSatirlar.length && !doluSatirlar.some(l => numRegex.test(l))) {
+            const bloklar = rawText.split(/\n\s*\n/).map(b => b.trim()).filter(Boolean);
+            const paragraflar = bloklar.length > 1 ? bloklar : doluSatirlar.map(l => l.trim());
+            paragraflar.forEach((p, i) => processViolation(String(i + 1), p));
+            lines.length = 0;
+        }
         for(let i=0; i<lines.length; i++) {
             let line = lines[i];
             let match = line.match(numRegex);
@@ -3435,5 +3443,6 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
 </script>
 <script src="./belge.js"></script>
 <script src="./merkez.js"></script>
+<script src="./okuyucu.js"></script>
 </body>
 </html>
