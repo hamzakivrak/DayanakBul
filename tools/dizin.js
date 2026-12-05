@@ -31,23 +31,41 @@ function govde(baslangic, uzunluk, tur, ifade) {
         }
     };
 }
-async function istek(body) {
-    const ctl = new AbortController(); const to = setTimeout(() => ctl.abort(), 45000);
-    try {
-        const r = await fetch(URL_API, {
-            method: 'POST', signal: ctl.signal,
+function tekIstek(body) {
+    // node:https ile (undici'nin 10 sn'lik bağlantı sınırı yok); 90 sn zaman aşımı
+    const https = require('https');
+    return new Promise(resolve => {
+        const veri = Buffer.from(JSON.stringify(body));
+        const req = https.request({
+            method: 'POST', hostname: 'www.mevzuat.gov.tr', path: '/Anasayfa/MevzuatDatatable', timeout: 90000, family: 4,
             headers: {
-                'Content-Type': 'application/json; charset=UTF-8', 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json, text/javascript, */*; q=0.01',
-                'Origin': 'https://www.mevzuat.gov.tr', 'Referer': 'https://www.mevzuat.gov.tr/',
+                'Content-Type': 'application/json; charset=UTF-8', 'Content-Length': veri.length, 'X-Requested-With': 'XMLHttpRequest',
+                'Accept': 'application/json, text/javascript, */*; q=0.01', 'Origin': 'https://www.mevzuat.gov.tr', 'Referer': 'https://www.mevzuat.gov.tr/',
                 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'Accept-Language': 'tr-TR,tr;q=0.9'
-            },
-            body: JSON.stringify(body)
+            }
+        }, res => {
+            const parcalar = [];
+            res.on('data', c => parcalar.push(c));
+            res.on('end', () => {
+                const metin = Buffer.concat(parcalar).toString('utf8');
+                let json = null; try { json = JSON.parse(metin); } catch (e) { /* */ }
+                resolve({ ok: res.statusCode < 400, status: res.statusCode, metin, json });
+            });
         });
-        const metin = await r.text();
-        let json = null; try { json = JSON.parse(metin); } catch (e) { /* */ }
-        return { ok: r.ok, status: r.status, metin, json };
-    } catch (e) { return { ok: false, status: 0, metin: '', json: null, hata: (e.cause && e.cause.code) || e.message }; }
-    finally { clearTimeout(to); }
+        req.on('timeout', () => { req.destroy(new Error('zaman aşımı')); });
+        req.on('error', e => resolve({ ok: false, status: 0, metin: '', json: null, hata: e.code || e.message }));
+        req.write(veri); req.end();
+    });
+}
+async function istek(body) {
+    let son = null;
+    for (let deneme = 1; deneme <= 3; deneme++) {
+        son = await tekIstek(body);
+        if (son.json || son.status) return son;
+        log('  deneme', deneme, 'başarısız:', son.hata || son.status);
+        await bekle(3000 * deneme);
+    }
+    return son;
 }
 const al = (o, ...anahtar) => { for (const k of Object.keys(o || {})) { if (anahtar.includes(k.toLowerCase())) return o[k]; } return undefined; };
 const duzDeger = v => (v && typeof v === 'object') ? (v.id !== undefined ? v.id : (v.kod !== undefined ? v.kod : (v.ad !== undefined ? v.ad : ''))) : v;
