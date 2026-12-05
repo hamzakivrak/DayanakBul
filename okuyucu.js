@@ -33,8 +33,15 @@
         // Periyodik kontrol tabloları (gerçek tablo olarak)
         const pt = window.periyodikTablolar, MPx = window.MevzuatParser;
         if (pt && pt.tablolar && pt.tablolar.length && MPx && MPx.normName(pt.mevzuat || '') === MPx.normName(mev.mevzuat_adi)) {
-            L.push({ etiket: (pt.ek || 'EK') + ' — Periyodik kontrol tabloları', satirlar: [], ek: true, baslik: true });
-            pt.tablolar.forEach(t => L.push({ etiket: t.baslik, satirlar: [], ek: true, tablo: t, duz: t.baslik + '\n' + t.satirlar.map(r => [r.ad, r.periyot, r.kriter].join('\t')).join('\n') }));
+            const yedek = [];
+            pt.tablolar.forEach(t => {
+                const g = { etiket: t.baslik, satirlar: [], ek: true, tablo: t, duz: t.baslik + '\n' + t.satirlar.map(r => [r.ad, r.periyot, r.kriter].join('\t')).join('\n') };
+                // İlgili ek maddesinin hemen altına yerleştir (örn. Tablo-1 → EK-III · Madde 2.1.1); bulunamazsa sona
+                const hedef = (pt.ek || 'EK') + ' · Madde ' + t.madde;
+                let k = L.findIndex(x => x.etiket === hedef);
+                if (k >= 0) { while (L[k + 1] && L[k + 1].tablo) k++; L.splice(k + 1, 0, g); } else yedek.push(g);
+            });
+            if (yedek.length) { L.push({ etiket: (pt.ek || 'EK') + ' — Periyodik kontrol tabloları', satirlar: [], ek: true, baslik: true }); yedek.forEach(g => L.push(g)); }
         }
         L.forEach(g => { if (!g.tablo) g.duz = g.satirlar.map(x => x.t).join('\n'); g.sade = sade(g.duz); });
         return L;
