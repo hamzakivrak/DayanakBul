@@ -30,11 +30,17 @@
             L.push({ etiket: (e.ek_no || 'EK') + (e.baslik ? ' — ' + e.baslik : ''), satirlar: [], ek: true, baslik: true });
             (e.maddeler || []).forEach(m => L.push({ etiket: (e.ek_no || 'EK') + ' · ' + (m.madde_no ? 'Madde ' + m.madde_no : ''), satirlar: maddeSatirlari(m), ek: true }));
         });
-        L.forEach(g => { g.duz = g.satirlar.map(x => x.t).join('\n'); g.sade = sade(g.duz); });
+        // Periyodik kontrol tabloları (gerçek tablo olarak)
+        const pt = window.periyodikTablolar, MPx = window.MevzuatParser;
+        if (pt && pt.tablolar && pt.tablolar.length && MPx && MPx.normName(pt.mevzuat || '') === MPx.normName(mev.mevzuat_adi)) {
+            L.push({ etiket: (pt.ek || 'EK') + ' — Periyodik kontrol tabloları', satirlar: [], ek: true, baslik: true });
+            pt.tablolar.forEach(t => L.push({ etiket: t.baslik, satirlar: [], ek: true, tablo: t, duz: t.baslik + '\n' + t.satirlar.map(r => [r.ad, r.periyot, r.kriter].join('\t')).join('\n') }));
+        }
+        L.forEach(g => { if (!g.tablo) g.duz = g.satirlar.map(x => x.t).join('\n'); g.sade = sade(g.duz); });
         return L;
     }
 
-    let S = { mi: 0, g: [], sonuc: [], marks: [], mi_: -1, terimler: [], sekme: 'ara', tum: false };
+    let S = { mevFiltre: '', mi: 0, g: [], sonuc: [], marks: [], mi_: -1, terimler: [], sekme: 'ara', tum: false };
     function yerimleri() { try { return JSON.parse(localStorage.getItem(YER_KEY) || '[]'); } catch (e) { return []; } }
     function yerimiYaz(l) { try { localStorage.setItem(YER_KEY, JSON.stringify(l)); } catch (e) { /* */ } }
 
@@ -66,6 +72,7 @@
         #okOverlay .ok-p{margin:3px 0;} #okOverlay .ok-p.g1{margin-left:22px;}
         #okOverlay mark{background:#fde047;color:#111;border-radius:2px;padding:0 1px;}
         #okOverlay mark.cur{background:#fb923c;outline:2px solid #ea580c;}
+        #okOverlay .ok-tb{border-collapse:collapse;width:100%;font-size:.85rem;} #okOverlay .ok-tb th{background:var(--primary);color:#fff;text-align:left;padding:6px 8px;position:sticky;top:0;} #okOverlay .ok-tb td{border:1px solid var(--border);padding:6px 8px;vertical-align:top;} #okOverlay .ok-tb tr:nth-child(even) td{background:rgba(99,102,241,.06);}
         #okOverlay .ok-m.flash{animation:okFlash 1.6s;}
         @keyframes okFlash{0%,60%{box-shadow:0 0 0 3px #fb923c;}100%{box-shadow:none;}}
         #okOverlay .ok-gez{display:flex;gap:4px;align-items:center;padding:6px 8px;font-size:.78rem;color:var(--text-muted);border-bottom:1px solid var(--border);flex-wrap:wrap;}
@@ -87,7 +94,7 @@
               <button id="okSkYer" onclick="okSekme('yer')">⭐ Yer imleri</button>
             </div>
             <div id="okAraKutu" style="padding:8px;border-bottom:1px solid var(--border);">
-              <input id="okAra" type="search" placeholder="Kelime ara (birden çok kelime: hepsi geçen maddeler)" style="width:100%;padding:7px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text-main);" oninput="okAraGec()" onkeydown="if(event.key==='Enter'){event.preventDefault();okSonraki(event.shiftKey?-1:1);}">
+              <input id="okAra" type="search" placeholder="kelime1, kelime2 ; mevzuat adı" style="width:100%;padding:7px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text-main);" oninput="okAraGec()" onkeydown="if(event.key==='Enter'){event.preventDefault();okSonraki(event.shiftKey?-1:1);}">
               <label style="font-size:.76rem;color:var(--text-muted);display:flex;gap:5px;align-items:center;margin-top:5px;"><input type="checkbox" id="okTum" onchange="okAraGec()"> Tüm mevzuatlarda ara</label>
             </div>
             <div class="ok-gez" id="okGez" style="display:none;"><span id="okSay"></span><button class="ok-btn" onclick="okSonraki(-1)">▲</button><button class="ok-btn" onclick="okSonraki(1)">▼</button><span style="flex:1"></span><button class="ok-btn" onclick="okAramaTemizle()">Temizle</button></div>
@@ -107,6 +114,11 @@
         document.getElementById('okMev').value = S.mi;
         const yer = yerimleri();
         document.getElementById('okSag').innerHTML = S.g.map((g, i) => {
+            if (g.tablo) {
+                const t = g.tablo, on = yer.some(y => y.mev === mev.mevzuat_adi && y.etiket === g.etiket);
+                const kol = t.kolonlar || ['Ekipman adı', 'Periyodik kontrol dönemi', 'Periyodik kontrol kriterleri'];
+                return `<div class="ok-m ek" id="okg${i}"><div class="ok-mb"><span>${esc(g.etiket)}</span><button class="${on ? 'on' : ''}" title="Yer imi" onclick="okYerimi(${i})">${on ? '★' : '☆'}</button><button title="Tabloyu kopyala (Excel/Word'e yapıştırılabilir)" onclick="okKopyala(${i},this)">📋</button></div><div style="overflow-x:auto;"><table class="ok-tb"><thead><tr>${kol.map(k => `<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${t.satirlar.map(r => `<tr><td class="ok-p ok-td">${esc(r.ad)}</td><td class="ok-p ok-td">${esc(r.periyot)}</td><td class="ok-p ok-td">${esc(r.kriter)}</td></tr>`).join('')}</tbody></table></div></div>`;
+            }
             if (g.baslik) return `<h3 id="okg${i}" style="margin:16px 0 8px;color:var(--text-main);">${esc(g.etiket)}</h3>`;
             const on = yer.some(y => y.mev === mev.mevzuat_adi && y.etiket === g.etiket);
             return `<div class="ok-m${g.ek ? ' ek' : ''}" id="okg${i}"><div class="ok-mb"><span>${esc(g.etiket)}</span><button class="${on ? 'on' : ''}" title="Yer imi" onclick="okYerimi(${i})">${on ? '★' : '☆'}</button><button title="Kopyala" onclick="okKopyala(${i},this)">📋</button></div>${g.satirlar.map(x => `<div class="ok-p${x.gir ? ' g1' : ''}">${esc(x.t)}</div>`).join('')}</div>`;
@@ -151,13 +163,29 @@
         S.mi = i; S.g = girdiler(DB()[i]); metniCiz(); okSekmeCiz();
         if (typeof sonra === 'function') sonra();
     };
+    // "kelime1, kelime2 ; mevzuat adı" — virgül: her biri ayrı (öbek olabilir) aranan ifade; noktalı virgülden sonrası: mevzuat adı
+    function ayristir(q) {
+        const [a, ...r] = String(q || '').split(';'); const mev = sade(r.join(' ')).replace(/\s+/g, ' ').trim();
+        const ham = sade(a).trim();
+        const parcalar = ham.includes(',') ? ham.split(',').map(x => x.replace(/\s+/g, ' ').trim()) : ham.split(/\s+/);
+        return { terimler: [...new Set(parcalar.filter(t => t.length >= 2))], mev };
+    }
+    function mevUyar(m, f) { const ad = sade(m.mevzuat_adi); return f.split(' ').filter(Boolean).every(w => ad.includes(w)); }
+    function kapsamIdx() {
+        const f = S.mevFiltre || '';
+        if (f) return DB().map((m, i) => mevUyar(m, f) ? i : -1).filter(i => i >= 0);
+        return S.tum ? DB().map((m, i) => i) : [S.mi];
+    }
+    window.okAraAyristir = ayristir;
     let _gec = null;
     window.okAraGec = function () { clearTimeout(_gec); _gec = setTimeout(okAraYap, 180); };
     function okAraYap() {
-        const q = document.getElementById('okAra').value.trim();
+        const q = document.getElementById('okAra').value;
         S.tum = document.getElementById('okTum').checked;
-        S.terimler = q ? [...new Set(sade(q).split(/\s+/).filter(t => t.length >= 2))] : [];
+        const p = ayristir(q); S.terimler = p.terimler; S.mevFiltre = p.mev;
         if (S.sekme !== 'ara') S.sekme = 'ara';
+        const kap = kapsamIdx();
+        if (p.mev && kap.length && !kap.includes(S.mi)) { okMevzuatSec(kap[0]); return; }
         vurgulaVeListele();
     }
     function vurgulaVeListele() {
@@ -173,16 +201,21 @@
     }
     function sonucListesi() {
         const T = S.terimler, L = document.getElementById('okListe');
+        if (!T.length && S.mevFiltre) {
+            const kk = kapsamIdx();
+            L.innerHTML = kk.length ? `<div style="padding:6px 10px;font-size:.74rem;color:var(--text-muted);">${kk.length} mevzuat adı eşleşti</div>` + kk.map(i => `<div class="ok-it" onclick="okMevzuatSec(${i})"><b>${esc(DB()[i].mevzuat_adi)}</b></div>`).join('') : '<div style="padding:12px;font-size:.8rem;">Bu adla mevzuat bulunamadı.</div>';
+            return;
+        }
         if (!T.length) { L.innerHTML = '<div style="padding:12px;font-size:.8rem;color:var(--text-muted);">Yukarıya kelime yazın: eşleşen maddeler burada listelenir, tıklayınca sağda o maddeye gidilir. Enter: sonraki eşleşme, Shift+Enter: önceki.</div>'; return; }
         const hepsi = [];
-        const kapsam = S.tum ? DB().map((m, i) => i) : [S.mi];
+        const kapsam = kapsamIdx();
         kapsam.forEach(mi => {
             const gl = mi === S.mi ? S.g : girdiler(DB()[mi]);
             gl.forEach((g, gi) => { if (g.baslik) return; if (T.every(t => g.sade.includes(t))) hepsi.push({ mi, gi, g }); });
         });
         const sinir = 150;
         L.innerHTML = (hepsi.length ? `<div style="padding:6px 10px;font-size:.74rem;color:var(--text-muted);">${hepsi.length} madde${hepsi.length > sinir ? ' (ilk ' + sinir + ' gösteriliyor)' : ''}</div>` : '<div style="padding:12px;font-size:.8rem;">Tüm kelimeleri birlikte içeren madde yok. Daha az kelime deneyin.</div>')
-            + hepsi.slice(0, sinir).map(r => `<div class="ok-it" onclick="okSonucAc(${r.mi},${r.gi})">${S.tum ? '<div style="font-size:.7rem;color:var(--text-muted);">' + esc(DB()[r.mi].mevzuat_adi) + '</div>' : ''}<b>${esc(r.g.etiket)}</b><br>${snippet(r.g, T)}</div>`).join('');
+            + hepsi.slice(0, sinir).map(r => `<div class="ok-it" onclick="okSonucAc(${r.mi},${r.gi})">${kapsam.length > 1 ? '<div style="font-size:.7rem;color:var(--text-muted);">' + esc(DB()[r.mi].mevzuat_adi) + '</div>' : ''}<b>${esc(r.g.etiket)}</b><br>${snippet(r.g, T)}</div>`).join('');
     }
     window.okSonucAc = function (mi, gi) {
         const git = () => maddeyeGit(gi, true);
@@ -248,6 +281,14 @@
                 if (gi >= 0) setTimeout(() => maddeyeGit(gi, false), 60);
             }
         });
+    };
+    // Dışarıdan: arama kutusu metniyle aç ("kelime, kelime ; mevzuat adı")
+    window.mevzuatOkuyucuAra = function (q, resmi) {
+        const p = ayristir(q);
+        let mi = p.mev ? DB().findIndex(m => mevUyar(m, p.mev)) : -1;
+        if (resmi) { const m = DB()[mi >= 0 ? mi : 0]; if (orijinalGit && m) orijinalGit(m.mevzuat_adi, ''); return; }
+        window.mevzuatOkuyucuAc(mi >= 0 ? DB()[mi].mevzuat_adi : (DB()[S.mi] || DB()[0] || {}).mevzuat_adi, '');
+        document.getElementById('okAra').value = q; S.sekme = 'ara'; okAraYap();
     };
     window.mevzuatKaynaginaGit = function (ad, metin) {
         if (DB().length) window.mevzuatOkuyucuAc(ad, metin); else if (orijinalGit) orijinalGit(ad, metin);

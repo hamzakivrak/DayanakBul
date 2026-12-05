@@ -234,6 +234,14 @@
     </div>
 
     <div id="tab1" class="tab-content active">
+        <div class="card" style="margin-bottom:14px;">
+            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><span style="font-size:1.6rem;">🌐</span><div><h3 style="margin:0;">Mevzuat Okuyucu / mevzuat.gov.tr</h3><small style="color:var(--text-muted);">Kelimeleri virgülle ayırın; noktalı virgülden sonra mevzuat adı yazın. Örn: <i>yangın, söndürücü ; iş ekipmanları</i></small></div></div>
+            <div style="display:flex;flex-wrap:wrap;gap:8px;">
+                <input id="okDisAra" type="search" placeholder="kelime1, kelime2 ; mevzuat adı" style="flex:1;min-width:220px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text-main);" onkeydown="if(event.key==='Enter'){event.preventDefault();mevzuatOkuyucuAra(this.value,false);}">
+                <button class="btn btn-primary" onclick="mevzuatOkuyucuAra(document.getElementById('okDisAra').value,false)">📖 Okuyucuda ara</button>
+                <button class="btn btn-sm" style="background:#0f766e;color:#fff;" onclick="mevzuatOkuyucuAra(document.getElementById('okDisAra').value,true)" title="; sonrasındaki mevzuatın resmî sayfasını açılır pencerede açar">🌐 mevzuat.gov.tr'de aç</button>
+            </div>
+        </div>
         <div class="card independent-search-card" onclick="openZipSearchModal('')">
             <div style="display: flex; align-items: center; gap: 15px;">
                 <span style="font-size: 2.5rem;">📖</span>
