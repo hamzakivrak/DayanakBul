@@ -82,6 +82,39 @@ function satirlar(json) {
     return Array.isArray(d) ? d : null;
 }
 
+function getir(yol) {
+    const https = require('https');
+    return new Promise(resolve => {
+        const req = https.get({ hostname: 'www.mevzuat.gov.tr', path: yol, timeout: 60000, family: 4, headers: { 'User-Agent': 'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/124.0 Safari/537.36', 'Accept-Language': 'tr-TR,tr;q=0.9' } }, res => {
+            const p = []; res.on('data', c => p.push(c)); res.on('end', () => resolve({ status: res.statusCode, metin: Buffer.concat(p).toString('utf8') }));
+        });
+        req.on('timeout', () => req.destroy(new Error('zaman aşımı')));
+        req.on('error', e => resolve({ status: 0, metin: '', hata: e.code || e.message }));
+    });
+}
+// Sitenin kendi betiklerinden arama isteğinin gerçek biçimini bulup tanılamaya yazar
+async function kesif() {
+    const ana = await getir('/');
+    log('Keşif: ana sayfa HTTP', ana.status, ana.hata || '', 'boyut', ana.metin.length);
+    const betikler = [...ana.metin.matchAll(/<script[^>]+src=["']([^"']+)["']/gi)].map(m => m[1]).filter(x => !/^https?:\/\//i.test(x) || /mevzuat\.gov\.tr/i.test(x)).slice(0, 25);
+    betikler.push('/Anasayfa', '/Anasayfa/MevzuatArama');
+    const kaynaklar = [['/', ana.metin]];
+    for (const b of betikler) {
+        const yol = b.replace(/^https?:\/\/(www\.)?mevzuat\.gov\.tr/i, '');
+        const r = await getir(yol.startsWith('/') ? yol : '/' + yol);
+        log('  betik', yol, 'HTTP', r.status, 'boyut', r.metin.length);
+        kaynaklar.push([yol, r.metin]);
+        await bekle(200);
+    }
+    for (const [yol, m] of kaynaklar) {
+        let k = 0, n = 0;
+        while ((k = m.indexOf('MevzuatDatatable', k)) >= 0 && n < 3) {
+            log('--- ' + yol + ' @' + k + ' ---'); log(m.slice(Math.max(0, k - 1500), k + 1500).replace(/\s+/g, ' '));
+            k += 20; n++;
+        }
+    }
+}
+
 (async () => {
     const tum = new Map();
     let TUR = '', IFADE = '';
@@ -98,7 +131,7 @@ function satirlar(json) {
     }
     if (!sinama) sinama = { status: 0, metin: '', json: null };
     const ilk = sinama.json && satirlar(sinama.json);
-    if (!ilk) { log('Yanıt beklenen biçimde değil; dizin üretilmedi.'); return bitir(); }
+    if (!ilk) { log('Yanıt beklenen biçimde değil; dizin üretilmedi. Keşif başlıyor…'); await kesif(); return bitir(); }
     log('Toplam kayıt (recordsFiltered/recordsTotal):', sinama.json.recordsFiltered, sinama.json.recordsTotal, '| örnek satır:', JSON.stringify(ilk[0] || {}).slice(0, 300));
     const toplam = Number(sinama.json.recordsFiltered || sinama.json.recordsTotal || 0);
     const SAYFA = 500;
