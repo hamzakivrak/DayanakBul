@@ -1,4 +1,4 @@
-const CACHE_NAME = "isg-cache-v33";
+const CACHE_NAME = "isg-cache-v34";
 // Göreli adresler: uygulama hangi depo/klasör adıyla yayınlanırsa yayınlansın çalışır
 const urlsToCache = [
   "./",
@@ -30,6 +30,6 @@ self.addEventListener("fetch", (e) => {
     e.respondWith(fetch(e.request, { cache: "no-store" }));
   } else {
     // Önce internet, yoksa önbellek (çevrimdışı açılış)
-    e.respondWith(fetch(e.request).catch(() => caches.match(e.request)));
+    e.respondWith(fetch(e.request, { cache: "no-cache" }).catch(() => caches.match(e.request)));  // no-cache: her açılışta sunucuya sorar, eski kopya kalmaz
   }
 });
