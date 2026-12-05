@@ -162,12 +162,13 @@
     };
     function maddeyeGit(i, mark) {
         const el = document.getElementById('okg' + i); if (!el) return;
+        if (S.g[i] && !S.g[i].baslik) S.odak = S.g[i].duz;
         el.scrollIntoView({ block: 'start', behavior: 'smooth' });
         el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
         if (mark) { const ms = [...el.querySelectorAll('mark')]; if (ms.length) { if (S.mi_ >= 0 && S.marks[S.mi_]) S.marks[S.mi_].classList.remove('cur'); S.mi_ = S.marks.indexOf(ms[0]); ms[0].classList.add('cur'); sayiGuncelle(); } }
     }
     window.okMevzuatSec = function (i, sonra) {
-        S.mi = i; S.g = girdiler(DB()[i]); metniCiz(); okSekmeCiz();
+        S.mi = i; S.odak = ''; S.g = girdiler(DB()[i]); metniCiz(); okSekmeCiz();
         if (typeof sonra === 'function') sonra();
     };
     // "kelime1, kelime2 ; mevzuat adı" — virgül: her biri ayrı (öbek olabilir) aranan ifade; noktalı virgülden sonrası: mevzuat adı
@@ -267,7 +268,8 @@
     window.okSekme = function (s) { S.sekme = s; okSekmeCiz(); };
     window.okKapat = function () { document.getElementById('okOverlay').style.display = 'none'; };
     let _son = { ad: '', metin: '' };
-    window.okResmiAc = function () { if (orijinalGit) orijinalGit(_son.ad, _son.metin); };
+    // Resmî sayfa: o an okunan mevzuat (ve son gidilen madde) için açılır
+    window.okResmiAc = function () { const m = DB()[S.mi]; if (orijinalGit && m) orijinalGit(m.mevzuat_adi, S.odak || ''); };
 
     function ilkParca(metin) { return sade(String(metin || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 70); }
     // Dışarıdan çağrı: mevzuat adı + (varsa) hükmün metni
