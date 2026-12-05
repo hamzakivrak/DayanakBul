@@ -91,6 +91,7 @@
           <b style="font-size:.95rem;">📖 Mevzuat Okuyucu</b>
           <select id="okMev" onchange="okMevzuatSec(+this.value)"></select>
           <button class="ok-btn pri" onclick="okResmiAc()" title="Resmî sayfayı mevzuat.gov.tr'de açılır pencerede açar">🌐 Resmî sayfa</button>
+          <button class="ok-btn pri" onclick="okResmiAc(true)" title="Resmî sayfayı normal sekmede açar: Ctrl+F ile sayfada kelime aranır">🌐 Sekmede aç (Ctrl+F)</button>
           <button class="ok-btn" onclick="okKapat()">✕ Kapat</button>
         </div>
         <div class="ok-govde">
@@ -269,7 +270,7 @@
     window.okKapat = function () { document.getElementById('okOverlay').style.display = 'none'; };
     let _son = { ad: '', metin: '' };
     // Resmî sayfa: o an okunan mevzuat (ve son gidilen madde) için açılır
-    window.okResmiAc = function () { const m = DB()[S.mi]; if (orijinalGit && m) orijinalGit(m.mevzuat_adi, S.odak || ''); };
+    window.okResmiAc = function (sekmede) { const m = DB()[S.mi]; if (orijinalGit && m) orijinalGit(m.mevzuat_adi, S.odak || '', !!sekmede); };
 
     function ilkParca(metin) { return sade(String(metin || '').replace(/\([^)]*\)/g, ' ').replace(/\s+/g, ' ').trim()).slice(0, 70); }
     // Dışarıdan çağrı: mevzuat adı + (varsa) hükmün metni

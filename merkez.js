@@ -355,9 +355,9 @@
         const w = t.split(' ').filter(x => /[\p{L}\p{N}]/u.test(x)).slice(0, 7).join(' ');
         return w.length > 12 ? w : '';
     }
-    window.mevzuatKaynaginaGit = async function (mevzuatAdi, metin) {
+    window.mevzuatKaynaginaGit = async function (mevzuatAdi, metin, sekmede) {
         const feat = 'popup=yes,width=1100,height=850,left=80,top=40,resizable=yes,scrollbars=yes';
-        const w = window.open('about:blank', 'mevzuatKaynakPenceresi', feat);   // tıklama anında açılır (engellenmesin); adres sonra verilir
+        const w = sekmede ? window.open('about:blank', '_blank') : window.open('about:blank', 'mevzuatKaynakPenceresi', feat);   // tıklama anında açılır (engellenmesin); adres sonra verilir
         try {
             await kaynakYukle();
             const n = MP.normName(mevzuatAdi || '');
