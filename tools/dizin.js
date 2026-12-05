@@ -43,7 +43,7 @@ function tekIstek(body) {
     return new Promise(resolve => {
         const veri = Buffer.from(JSON.stringify(body));
         const req = https.request({
-            method: 'POST', hostname: 'www.mevzuat.gov.tr', path: '/Anasayfa/MevzuatDatatable', timeout: 90000, family: 4,
+            method: 'POST', hostname: 'www.mevzuat.gov.tr', path: '/Anasayfa/MevzuatDatatable', timeout: 30000, family: 4,
             headers: {
                 'Content-Type': 'application/json; charset=UTF-8', 'Content-Length': veri.length, 'X-Requested-With': 'XMLHttpRequest',
                 'Accept': 'application/json, text/javascript, */*; q=0.01', 'Origin': 'https://www.mevzuat.gov.tr', 'Referer': 'https://www.mevzuat.gov.tr/',
@@ -146,14 +146,16 @@ async function kesif() {
     log('Tam örnek satır:', JSON.stringify(ilk[0]));
     const SAYFA = 100;
     const turSayim = {};
+    const BASLA = Date.now();
     for (let tur = 1; tur <= 30; tur++) {
+        if (Date.now() - BASLA > 20 * 60 * 1000) { log('Süre sınırı doldu, kalan türler atlandı'); break; }
         let toplam = null;
         for (let bas = 0; ; bas += SAYFA) {
             let r, d = null;
-            for (let dn = 0; dn < 5 && !d; dn++) {
+            for (let dn = 0; dn < 3 && !d; dn++) {
                 r = await istek(govde(bas, SAYFA, String(tur), IFADE));
                 d = r.json && satirlar(r.json);
-                if (!d) { if (bas === 0) break; await bekle(2500 * (dn + 1)); }
+                if (!d) { if (bas === 0) break; await bekle(4000 * (dn + 1)); }
             }
             if (!d) {
                 if (bas === 0) log('tür', tur, 'yanıt yok HTTP', r.status);
@@ -164,7 +166,7 @@ async function kesif() {
             if (!d.length) break;
             d.forEach(x => { const s = satirCoz(x, tur); if (s) { tum.set(s[2] + '|' + s[1] + '|' + s[3], s); turSayim[tur] = (turSayim[tur] || 0) + 1; } });
             if (bas + SAYFA >= toplam) break;
-            await bekle(150);
+            await bekle(500);
         }
         log('tür', tur, 'toplam', toplam, 'alınan', turSayim[tur] || 0);
         await bekle(200);
