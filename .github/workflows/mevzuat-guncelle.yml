@@ -36,6 +36,10 @@ jobs:
             node tools/guncelle.js
           fi
 
+      - name: Tüm mevzuatın ad dizinini çek (Mevzuat Okuyucu ';' araması için)
+        continue-on-error: true
+        run: node tools/dizin.js
+
       - name: Çekilen metinleri ayrı dallara gönder (uygulama okur / tanılama)
         if: always()
         continue-on-error: true
@@ -52,6 +56,7 @@ jobs:
           }
           push_dir kaynak_metinler kaynak-metinler
           push_dir tanilama tanilama
+          push_dir mevzuat_dizin mevzuat-dizini
 
       - name: Değişiklik varsa Pull Request aç
         if: steps.g.outputs.degisti == 'true'

@@ -212,7 +212,9 @@
         const T = S.terimler, L = document.getElementById('okListe');
         if (!T.length && S.mevFiltre) {
             const kk = kapsamIdx();
-            L.innerHTML = kk.length ? `<div style="padding:6px 10px;font-size:.74rem;color:var(--text-muted);">${kk.length} mevzuat adı eşleşti</div>` + kk.map(i => `<div class="ok-it" onclick="okMevzuatSec(${i})"><b>${esc(DB()[i].mevzuat_adi)}</b></div>`).join('') : '<div style="padding:12px;font-size:.8rem;">Bu adla mevzuat bulunamadı.</div>';
+            L.innerHTML = (kk.length ? `<div style="padding:6px 10px;font-size:.74rem;color:var(--text-muted);">${kk.length} mevzuat uygulamada kayıtlı</div>` + kk.map(i => `<div class="ok-it" onclick="okMevzuatSec(${i})"><b>${esc(DB()[i].mevzuat_adi)}</b></div>`).join('') : '')
+                + '<div id="okDizin"></div>';
+            dizinBolumuDoldur();
             return;
         }
         if (!T.length) { L.innerHTML = '<div style="padding:12px;font-size:.8rem;color:var(--text-muted);">Yukarıya kelime yazın: eşleşen maddeler burada listelenir, tıklayınca sağda o maddeye gidilir. Enter: sonraki eşleşme, Shift+Enter: önceki.</div>'; return; }
@@ -223,9 +225,43 @@
             gl.forEach((g, gi) => { if (g.baslik) return; if (T.every(t => g.sade.includes(t))) hepsi.push({ mi, gi, g }); });
         });
         const sinir = 150;
+        const dizinKapi = S.mevFiltre ? '<div id="okDizin"></div>' : '';
         L.innerHTML = (hepsi.length ? `<div style="padding:6px 10px;font-size:.74rem;color:var(--text-muted);">${hepsi.length} madde${hepsi.length > sinir ? ' (ilk ' + sinir + ' gösteriliyor)' : ''}</div>` : '<div style="padding:12px;font-size:.8rem;">Tüm kelimeleri birlikte içeren madde yok. Daha az kelime deneyin.</div>')
-            + hepsi.slice(0, sinir).map(r => `<div class="ok-it" onclick="okSonucAc(${r.mi},${r.gi})">${kapsam.length > 1 ? '<div style="font-size:.7rem;color:var(--text-muted);">' + esc(DB()[r.mi].mevzuat_adi) + '</div>' : ''}<b>${esc(r.g.etiket)}</b><br>${snippet(r.g, T)}</div>`).join('');
+            + hepsi.slice(0, sinir).map(r => `<div class="ok-it" onclick="okSonucAc(${r.mi},${r.gi})">${kapsam.length > 1 ? '<div style="font-size:.7rem;color:var(--text-muted);">' + esc(DB()[r.mi].mevzuat_adi) + '</div>' : ''}<b>${esc(r.g.etiket)}</b><br>${snippet(r.g, T)}</div>`).join('') + dizinKapi;
+        if (S.mevFiltre) dizinBolumuDoldur();
     }
+    // mevzuat.gov.tr'deki TÜM mevzuatın ad dizini (GitHub Actions üretir); ';' sonrası ad buradan da aranır, seçilen resmî sayfada açılır
+    let _dizin = null, _dizinHata = '';
+    async function dizinYukle() {
+        if (_dizin) return _dizin;
+        let sahip = 'hamzakivrak', depo = 'DayanakBul';
+        try { const g = (localStorage.getItem('gh_repo') || '').trim().replace(/^https?:\/\/github\.com\//i, '').split('/'); if (g.length >= 2 && g[0] && g[1]) { sahip = g[0]; depo = g[1]; } } catch (e) { /* */ }
+        try {
+            const r = await fetch(`https://raw.githubusercontent.com/${sahip}/${depo}/mevzuat-dizini/dizin.json`, { cache: 'default' });
+            if (!r.ok) throw new Error('HTTP ' + r.status);
+            const j = await r.json(); _dizin = (j.kayitlar || []).map(k => ({ ad: k[0], sade: sade(k[0]), no: k[1], tur: k[2], tertip: k[3] }));
+            _dizinHata = '';
+        } catch (e) { _dizinHata = String(e.message || e); _dizin = null; }
+        return _dizin;
+    }
+    async function dizinBolumuDoldur() {
+        const kutu = document.getElementById('okDizin'); if (!kutu) return;
+        const f = S.mevFiltre; if (!f) { kutu.innerHTML = ''; return; }
+        kutu.innerHTML = '<div style="padding:8px 10px;font-size:.76rem;color:var(--text-muted);">🌐 mevzuat.gov.tr dizini aranıyor…</div>';
+        const d = await dizinYukle();
+        const k2 = document.getElementById('okDizin'); if (!k2 || S.mevFiltre !== f) return;   // arama bu arada değişti
+        if (!d) { k2.innerHTML = '<div style="padding:8px 10px;font-size:.76rem;color:var(--text-muted);border-top:1px solid var(--border);">🌐 Tüm mevzuat dizini henüz oluşturulmadı (GitHub → Actions → "Mevzuat Güncelle" bir kez çalıştırılınca hazırlanır).</div>'; return; }
+        const w = f.split(' ').filter(Boolean);
+        const yerel = new Set(DB().map(m => sade(m.mevzuat_adi)));
+        const bul = d.filter(x => w.every(t => x.sade.includes(t)) && !yerel.has(x.sade));
+        const goster = bul.slice(0, 80);
+        k2.innerHTML = `<div style="padding:7px 10px;font-size:.76rem;font-weight:700;color:var(--text-muted);border-top:2px solid var(--border);">🌐 mevzuat.gov.tr — ${bul.length} mevzuat${bul.length > 80 ? ' (ilk 80)' : ''}</div>`
+            + goster.map((x, i) => `<div class="ok-it" onclick="okDizinAc(${d.indexOf(x)})">${esc(x.ad)}<div style="font-size:.68rem;color:var(--text-muted);">resmî sayfada aç ↗</div></div>`).join('');
+    }
+    window.okDizinAc = function (i) {
+        const x = (_dizin || [])[i]; if (!x || !window.mevzuatUrlAc) return;
+        window.mevzuatUrlAc(`https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=${encodeURIComponent(x.no)}&MevzuatTur=${encodeURIComponent(x.tur)}&MevzuatTertip=${encodeURIComponent(x.tertip)}`);
+    };
     window.okSonucAc = function (mi, gi) {
         const git = () => maddeyeGit(gi, true);
         if (mi !== S.mi) okMevzuatSec(mi, () => setTimeout(git, 30)); else git();

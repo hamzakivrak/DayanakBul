@@ -369,6 +369,14 @@
         } catch (e) { if (w) w.close(); alert('Kaynak açılamadı: ' + e.message); }
     };
 
+    // Adresi doğrudan verilen mevzuatı (örn. tüm mevzuat dizininden seçilen) açılır pencerede açar
+    window.mevzuatUrlAc = function (url, sekmede) {
+        const feat = 'popup=yes,width=1100,height=850,left=80,top=40,resizable=yes,scrollbars=yes';
+        const w = sekmede ? window.open('about:blank', '_blank') : window.open('about:blank', 'mevzuatKaynakPenceresi', feat);
+        const u = iframeAdresi(url);
+        if (w) { w.location.href = u; w.focus(); } else window.open(u, '_blank');
+    };
+
     // Seçili mevzuatın bağlantısı ve ek dosyaları "1 · Hangi mevzuat?" altında görünür
     window.gmKaynakSatiriCiz = async function () {
         await kaynakYukle();
