@@ -15,21 +15,21 @@ const gunluk = [];
 const log = (...a) => { const s = a.join(' '); console.log(s); gunluk.push(s); };
 const bekle = ms => new Promise(r => setTimeout(r, ms));
 
-function govde(baslangic, uzunluk, tur, ifade) {
-    return {
-        draw: 1,
-        columns: [],
-        order: [],
-        start: baslangic,
-        length: uzunluk,
-        search: { value: '', regex: false },
-        parameters: {
-            MevzuatTur: tur === undefined || tur === null ? '' : String(tur),
-            YonetmelikMevzuatTur: '', CumhurbaskanligiKararnameleri: '',
-            AranacakIfade: ifade || '', AranacakYer: '1', TamCumle: '',
-            MevzuatNo: '', BaslangicTarihi: '', BitisTarihi: ''
-        }
+const SUTUNLAR = ['', 'mevzuatTur', 'mevzuatAdi', 'resmiGazeteTarihi'].map(d => ({ data: d || null, name: '', searchable: true, orderable: !!d, search: { value: '', regex: false } }));
+let KALIP = 0;   // çalışan gövde kalıbı (sınama sırasında belirlenir)
+function govde(baslangic, uzunluk, tur, ifade, kalip) {
+    const k = kalip === undefined ? KALIP : kalip;
+    const par = {
+        MevzuatTur: tur === undefined || tur === null ? '' : String(tur),
+        YonetmelikMevzuatTur: '', CumhurbaskanligiKararnameleri: '',
+        AranacakIfade: ifade || '', AranacakYer: '1', TamCumle: false,
+        MevzuatNo: '', BaslangicTarihi: '', BitisTarihi: ''
     };
+    if (k === 1) par.TamCumle = '';
+    if (k === 2) { par.MevzuatTertip = ''; }
+    const columns = (k >= 3) ? SUTUNLAR : [];
+    const order = (k >= 3) ? [{ column: 2, dir: 'asc' }] : [];
+    return { draw: 1, columns, order, start: baslangic, length: uzunluk, search: { value: '', regex: false }, parameters: par };
 }
 function tekIstek(body) {
     // node:https ile (undici'nin 10 sn'lik bağlantı sınırı yok); 90 sn zaman aşımı
@@ -84,16 +84,26 @@ function satirlar(json) {
 
 (async () => {
     const tum = new Map();
-    // 1) Tür filtresi olmadan dene
-    const sinama = await istek(govde(0, 10, '', ''));
-    log('Sınama:', 'HTTP', sinama.status, sinama.hata || '', '| ilk 400 karakter:', (sinama.metin || '').slice(0, 400).replace(/\s+/g, ' '));
+    let TUR = '', IFADE = '';
+    // 1) Çalışan istek kalıbını bul (sunucu geçersiz gövdeye "FormValidate" / HTTP 600 döndürüyor)
+    let sinama = null;
+    const denemeler = [];
+    for (const tur of ['', '7']) for (const ifade of ['', 'yönetmelik']) for (const kalip of [0, 1, 2, 3]) denemeler.push({ tur, ifade, kalip });
+    for (const d of denemeler) {
+        const r = await istek(govde(0, 10, d.tur, d.ifade, d.kalip));
+        const ok = r.json && satirlar(r.json) && satirlar(r.json).length;
+        log('Kalıp', JSON.stringify(d), '→ HTTP', r.status, r.hata || '', ok ? 'VERİ VAR' : '| ' + (r.metin || '').slice(0, 160).replace(/\s+/g, ' '));
+        if (ok) { sinama = r; KALIP = d.kalip; TUR = d.tur; IFADE = d.ifade; log('Çalışan kalıp:', JSON.stringify(d)); break; }
+        await bekle(400);
+    }
+    if (!sinama) sinama = { status: 0, metin: '', json: null };
     const ilk = sinama.json && satirlar(sinama.json);
     if (!ilk) { log('Yanıt beklenen biçimde değil; dizin üretilmedi.'); return bitir(); }
     log('Toplam kayıt (recordsFiltered/recordsTotal):', sinama.json.recordsFiltered, sinama.json.recordsTotal, '| örnek satır:', JSON.stringify(ilk[0] || {}).slice(0, 300));
     const toplam = Number(sinama.json.recordsFiltered || sinama.json.recordsTotal || 0);
     const SAYFA = 500;
     for (let bas = 0; bas < Math.max(toplam, SAYFA); bas += SAYFA) {
-        const r = await istek(govde(bas, SAYFA, '', ''));
+        const r = await istek(govde(bas, SAYFA, TUR, IFADE));
         const d = r.json && satirlar(r.json);
         if (!d || !d.length) { log('Sayfa boş/başarısız, başlangıç', bas, 'HTTP', r.status); break; }
         d.forEach(x => { const s = satirCoz(x); if (s) tum.set(s[2] + '|' + s[1] + '|' + s[3], s); });
