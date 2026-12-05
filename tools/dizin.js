@@ -149,9 +149,17 @@ async function kesif() {
     for (let tur = 1; tur <= 30; tur++) {
         let toplam = null;
         for (let bas = 0; ; bas += SAYFA) {
-            const r = await istek(govde(bas, SAYFA, String(tur), IFADE));
-            const d = r.json && satirlar(r.json);
-            if (!d) { if (bas === 0) log('tür', tur, 'yanıt yok HTTP', r.status, (r.metin || '').slice(0, 80)); break; }
+            let r, d = null;
+            for (let dn = 0; dn < 5 && !d; dn++) {
+                r = await istek(govde(bas, SAYFA, String(tur), IFADE));
+                d = r.json && satirlar(r.json);
+                if (!d) { if (bas === 0) break; await bekle(2500 * (dn + 1)); }
+            }
+            if (!d) {
+                if (bas === 0) log('tür', tur, 'yanıt yok HTTP', r.status);
+                else { log('tür', tur, 'sayfa atlandı, başlangıç', bas, 'HTTP', r.status, (r.metin || '').slice(0, 60).replace(/\s+/g, ' ')); if (toplam && bas + SAYFA < toplam) continue; }
+                break;
+            }
             if (toplam === null) toplam = Number(r.json.recordsFiltered || r.json.recordsTotal || 0);
             if (!d.length) break;
             d.forEach(x => { const s = satirCoz(x, tur); if (s) { tum.set(s[2] + '|' + s[1] + '|' + s[3], s); turSayim[tur] = (turSayim[tur] || 0) + 1; } });
