@@ -27,6 +27,12 @@ function govde(baslangic, uzunluk, tur, ifade, kalip) {
     };
     if (k === 1) par.TamCumle = '';
     if (k === 2) { par.MevzuatTertip = ''; }
+    if (k >= 4) {   // sitenin kendi betiğindeki biçim: yalnızca 5 alan
+        const t = tur === '' || tur === undefined || tur === null ? 1 : Number(tur);
+        const yer = k === 4 ? 'kanunlar' : (k === 5 ? 'genelArama' : '1');
+        const p5 = { AranacakIfade: ifade || '', AranacakYer: yer, TamCumle: false, MevzuatTur: t, GenelArama: k !== 4 };
+        return { draw: 1, columns: SUTUNLAR, order: [], start: baslangic, length: uzunluk, search: { value: '', regex: false }, parameters: p5 };
+    }
     const columns = (k >= 3) ? SUTUNLAR : [];
     const order = (k >= 3) ? [{ column: 2, dir: 'asc' }] : [];
     return { draw: 1, columns, order, start: baslangic, length: uzunluk, search: { value: '', regex: false }, parameters: par };
@@ -107,6 +113,10 @@ async function kesif() {
         await bekle(200);
     }
     for (const [yol, m] of kaynaklar) {
+        if (/javascript\.js/.test(yol)) for (const anahtar of ['function searchFormCreateDataTable', 'aranacakMetin =', 'genelArama =', 'formId =']) {
+            const i = m.indexOf(anahtar);
+            if (i >= 0) { log('=== ' + anahtar + ' @' + i + ' ==='); log(m.slice(Math.max(0, i - 200), i + 1800).replace(/\s+/g, ' ')); }
+        }
         let k = 0, n = 0;
         while ((k = m.indexOf('MevzuatDatatable', k)) >= 0 && n < 3) {
             log('--- ' + yol + ' @' + k + ' ---'); log(m.slice(Math.max(0, k - 1500), k + 1500).replace(/\s+/g, ' '));
@@ -121,7 +131,7 @@ async function kesif() {
     // 1) Çalışan istek kalıbını bul (sunucu geçersiz gövdeye "FormValidate" / HTTP 600 döndürüyor)
     let sinama = null;
     const denemeler = [];
-    for (const tur of ['', '7']) for (const ifade of ['', 'yönetmelik']) for (const kalip of [0, 1, 2, 3]) denemeler.push({ tur, ifade, kalip });
+    for (const tur of ['', '7']) for (const ifade of ['', 'yönetmelik']) for (const kalip of [0, 1, 2, 3, 4, 5, 6]) denemeler.push({ tur, ifade, kalip });
     for (const d of denemeler) {
         const r = await istek(govde(0, 10, d.tur, d.ifade, d.kalip));
         const ok = r.json && satirlar(r.json) && satirlar(r.json).length;
