@@ -75,10 +75,10 @@ async function istek(body) {
 }
 const al = (o, ...anahtar) => { for (const k of Object.keys(o || {})) { if (anahtar.includes(k.toLowerCase())) return o[k]; } return undefined; };
 const duzDeger = v => (v && typeof v === 'object') ? (v.id !== undefined ? v.id : (v.kod !== undefined ? v.kod : (v.ad !== undefined ? v.ad : ''))) : v;
-function satirCoz(r) {
-    const ad = al(r, 'mevzuatadi', 'adi', 'ad', 'baslik');
+function satirCoz(r, turVarsayilan) {
+    const ad = al(r, 'mevadi', 'mevzuatadi', 'adi', 'ad', 'baslik');
     const no = duzDeger(al(r, 'mevzuatno', 'no'));
-    const tur = duzDeger(al(r, 'mevzuattur', 'tur', 'mevzuaturid'));
+    let tur = duzDeger(al(r, 'mevzuattur', 'tur', 'mevzuaturid')); if (tur === undefined || tur === '' || tur === null) tur = turVarsayilan;
     const tertip = duzDeger(al(r, 'mevzuattertip', 'tertip'));
     if (!ad || no === undefined || no === '' || tur === undefined || tur === '') return null;
     return [String(ad).replace(/\s+/g, ' ').trim(), String(no), String(tur), String(tertip === undefined ? '' : tertip)];
@@ -143,16 +143,23 @@ async function kesif() {
     const ilk = sinama.json && satirlar(sinama.json);
     if (!ilk) { log('Yanıt beklenen biçimde değil; dizin üretilmedi. Keşif başlıyor…'); await kesif(); return bitir(); }
     log('Toplam kayıt (recordsFiltered/recordsTotal):', sinama.json.recordsFiltered, sinama.json.recordsTotal, '| örnek satır:', JSON.stringify(ilk[0] || {}).slice(0, 300));
-    const toplam = Number(sinama.json.recordsFiltered || sinama.json.recordsTotal || 0);
-    const SAYFA = 500;
-    for (let bas = 0; bas < Math.max(toplam, SAYFA); bas += SAYFA) {
-        const r = await istek(govde(bas, SAYFA, TUR, IFADE));
-        const d = r.json && satirlar(r.json);
-        if (!d || !d.length) { log('Sayfa boş/başarısız, başlangıç', bas, 'HTTP', r.status); break; }
-        d.forEach(x => { const s = satirCoz(x); if (s) tum.set(s[2] + '|' + s[1] + '|' + s[3], s); });
-        if (bas % 5000 === 0) log('...', tum.size, 'kayıt');
-        if (toplam && bas + SAYFA >= toplam) break;
-        await bekle(250);
+    log('Tam örnek satır:', JSON.stringify(ilk[0]));
+    const SAYFA = 100;
+    const turSayim = {};
+    for (let tur = 1; tur <= 30; tur++) {
+        let toplam = null;
+        for (let bas = 0; ; bas += SAYFA) {
+            const r = await istek(govde(bas, SAYFA, String(tur), IFADE));
+            const d = r.json && satirlar(r.json);
+            if (!d) { if (bas === 0) log('tür', tur, 'yanıt yok HTTP', r.status, (r.metin || '').slice(0, 80)); break; }
+            if (toplam === null) toplam = Number(r.json.recordsFiltered || r.json.recordsTotal || 0);
+            if (!d.length) break;
+            d.forEach(x => { const s = satirCoz(x, tur); if (s) { tum.set(s[2] + '|' + s[1] + '|' + s[3], s); turSayim[tur] = (turSayim[tur] || 0) + 1; } });
+            if (bas + SAYFA >= toplam) break;
+            await bekle(150);
+        }
+        log('tür', tur, 'toplam', toplam, 'alınan', turSayim[tur] || 0);
+        await bekle(200);
     }
     log('Toplanan kayıt:', tum.size);
     if (tum.size) {
