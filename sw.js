@@ -1,4 +1,4 @@
-const CACHE_NAME = "isg-cache-v36";
+const CACHE_NAME = "isg-cache-v37";
 // Göreli adresler: uygulama hangi depo/klasör adıyla yayınlanırsa yayınlansın çalışır
 const urlsToCache = [
   "./",

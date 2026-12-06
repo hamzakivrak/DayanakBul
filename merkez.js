@@ -161,6 +161,11 @@
     #gmModal .gm-ok { background: rgba(16,185,129,0.1); color: #047857; border: 1px solid var(--success); padding: 8px 10px; border-radius: 6px; margin: 8px 0; font-weight: 600; }
     #gmModal details { margin: 6px 0; border: 1px solid var(--border); border-radius: 6px; padding: 6px 10px; }
     #gmModal summary { cursor: pointer; font-weight: 700; }
+    #gmModal details.gm-bolum { margin: 12px 0; padding: 4px 12px 10px; border-radius: 10px; background: var(--card-bg); }
+    #gmModal details.gm-bolum > summary { font-size: 1rem; padding: 8px 0; color: var(--primary); }
+    #gmModal details.gm-bolum[open] > summary { border-bottom: 1px solid var(--border); margin-bottom: 8px; }
+    #gmModal .gm-rozet { background: #dc2626; color: #fff; border-radius: 10px; padding: 1px 8px; font-size: 0.75rem; margin-left: 6px; }
+    #gmBanner { display: none; margin: 10px 0; padding: 10px 14px; border-radius: 10px; background: rgba(202,138,4,0.14); border: 1px solid #a16207; color: var(--text-main); align-items: center; gap: 10px; flex-wrap: wrap; font-size: 0.9rem; }
     #gmModal .gm-satir { display: flex; justify-content: space-between; gap: 8px; align-items: center; padding: 7px 0; border-bottom: 1px solid var(--border); font-size: 0.85rem; }
     #gmModal table.gm-tablo { width: 100%; border-collapse: collapse; font-size: 0.8rem; }
     #gmModal table.gm-tablo td, #gmModal table.gm-tablo th { border-bottom: 1px solid var(--border); padding: 5px 6px; text-align: left; }
@@ -177,20 +182,20 @@
             Değişiklik bu cihazda hemen geçerli olur ve bulut veritabanı yenilense bile silinmez. Tüm cihazlarda geçerli olması için aşağıdaki "Dışa aktar" bölümüne bakın.</div>
           <a class="btn btn-secondary btn-sm" href="https://www.mevzuat.gov.tr/" target="_blank" rel="noopener">🌐 mevzuat.gov.tr'yi aç</a>
 
-          <h3>📂 Dosyalardan toplu güncelleme (Word / txt)</h3>
-          <div class="gm-help">mevzuat.gov.tr'den indirdiğiniz <b>.doc / .docx / .txt</b> dosyalarını <b>birden çok seçerek</b> yükleyin. Her dosya <b>yönetmelik gövdesi + içindeki ekler</b> olarak ele alınır ve hangi mevzuata ait olduğu otomatik tahmin edilir (yanlışsa kutudan değiştirin). Ekler ayrı bir Word'deyse, ilgili dosyanın altındaki <b>➕ Ayrı ek dosyası ekle</b> düğmesini kullanın.</div>
-          <input type="file" id="gmCokluDosya" multiple accept=".txt,.doc,.docx,.htm,.html" onchange="gmDosyalariEkle(this)">
-          <div id="gmDosyaListe"></div>
-          <div class="gm-actions" id="gmTopluEylem" style="display:none;">
-            <button class="btn btn-success" id="gmTopluBtn" onclick="gmTopluUygula()" disabled>✅ Hepsini uygula ve kaydet</button>
-            <button class="btn btn-secondary" onclick="gmDosyalariTemizle()">Listeyi temizle</button>
+          <details class="gm-bolum" open>
+            <summary>🔔 Bekleyen resmî güncellemeler <span id="gmBekleyenRozet"></span></summary>
+          <div id="gmBekleyenDurum" class="gm-help">Resmî kaynaktan çekilen metinler kontrol ediliyor…</div>
+          <div id="gmBekleyenListe"></div>
+          <div class="gm-actions">
+            <button class="btn btn-success" id="gmBekleyenBtn" onclick="gmBekleyenUygula()" disabled>✅ Seçilenleri uygula ve kaydet</button>
+            <button class="btn btn-secondary" onclick="gmBekleyenTara(true)">🔄 Yeniden tara</button>
           </div>
-          <div id="gmTopluSonuc"></div>
-
-          <h3>✍ Ya da metni yapıştırarak güncelle</h3>
+          </details>
+          <details class="gm-bolum" open>
+            <summary>✍ Mevzuat güncelle (listeden seçin; resmî metin kendiliğinden gelir)</summary>
 
           <label class="gm-l">1 · Hangi mevzuat?</label>
-          <select id="gmMevzuat" onchange="gmSecimDegisti()"></select>
+          <select id="gmMevzuat" onchange="gmSecimDegisti(true)"></select>
           <div id="gmYeniAdSatir" style="display:none;margin-top:8px;"><input type="text" id="gmYeniAd" placeholder="Yeni mevzuatın tam adı (örn. ... Yönetmeliği)"></div>
           <div id="gmKaynakSatir" class="gm-box-fark" style="display:none;margin-top:8px;">
             <div id="gmKaynakBaslik" style="font-weight:700;margin-bottom:6px;"></div>
@@ -244,15 +249,35 @@
           </div>
           <div id="gmFark"></div>
 
-          <h3>🕘 Değişiklik geçmişi (tümü)</h3>
+
+          </details>
+          <details class="gm-bolum">
+            <summary>📂 Dosyalardan toplu güncelleme (Word / txt)</summary>
+          <div class="gm-help">mevzuat.gov.tr'den indirdiğiniz <b>.doc / .docx / .txt</b> dosyalarını <b>birden çok seçerek</b> yükleyin. Her dosya <b>yönetmelik gövdesi + içindeki ekler</b> olarak ele alınır ve hangi mevzuata ait olduğu otomatik tahmin edilir (yanlışsa kutudan değiştirin). Ekler ayrı bir Word'deyse, ilgili dosyanın altındaki <b>➕ Ayrı ek dosyası ekle</b> düğmesini kullanın.</div>
+          <input type="file" id="gmCokluDosya" multiple accept=".txt,.doc,.docx,.htm,.html" onchange="gmDosyalariEkle(this)">
+          <div id="gmDosyaListe"></div>
+          <div class="gm-actions" id="gmTopluEylem" style="display:none;">
+            <button class="btn btn-success" id="gmTopluBtn" onclick="gmTopluUygula()" disabled>✅ Hepsini uygula ve kaydet</button>
+            <button class="btn btn-secondary" onclick="gmDosyalariTemizle()">Listeyi temizle</button>
+          </div>
+          <div id="gmTopluSonuc"></div>
+
+
+          </details>
+          <details class="gm-bolum">
+            <summary>🕘 Değişiklik geçmişi</summary>
           <div class="gm-help">Otomatik çekimle (GitHub) ve bu cihazda yapılan tüm mevzuat değişiklikleri, en yeni en üstte. Her kaydın <b>Ayrıntıyı göster</b> bölümünde eski ve yeni metin arasındaki fark (silinen kırmızı, eklenen yeşil) görünür.</div>
           <select id="gmTarihceFiltre" onchange="gmBulutGunluguCiz()"><option value="">Tüm mevzuatlar</option></select>
           <div id="gmBulutGunluk" style="font-size:0.85rem;">Yükleniyor…</div>
 
-          <h3>📜 Bu cihazdaki değişiklikler</h3>
+
+          <div style="font-weight:700;margin:12px 0 4px;">📜 Bu cihazdaki değişiklikler</div>
           <div id="gmGecmis"></div>
 
-          <h3>☁ GitHub'a gönder (tüm cihazlarda geçerli olsun)</h3>
+
+          </details>
+          <details class="gm-bolum">
+            <summary>☁ GitHub'a gönder ve yedekle</summary>
           <div class="gm-help">Bu cihazda yaptığınız değişiklikleri <b>doğrudan depoya yazar</b>; birkaç dakika sonra uygulamayı açan her cihaz yeni veriyi görür ve değişiklik geçmişinde de görünür. İlk kullanımda bir <b>GitHub token</b> girmeniz gerekir: GitHub → Settings → Developer settings → <i>Fine-grained tokens</i> → yalnızca bu depo, izin: <b>Contents: Read and write</b>. Token yalnızca bu cihazın tarayıcısında saklanır, depoya ya da başka yere gönderilmez.</div>
           <input type="text" id="gmGhRepo" placeholder="kullanıcı/depo  (örn. hamzakivrak/DayanakBul)" style="margin-bottom:6px;">
           <input type="password" id="gmGhToken" placeholder="github_pat_… (kayıtlıysa boş bırakabilirsiniz)" autocomplete="off">
@@ -263,7 +288,8 @@
           </div>
           <div id="gmGhSonuc"></div>
 
-          <h3>📥 Dışa aktar (elle yüklemek isterseniz)</h3>
+
+          <div style="font-weight:700;margin:12px 0 4px;">📥 Dışa aktar (elle yüklemek isterseniz)</div>
           <div class="gm-help">Dosyaları indirip GitHub deponuza yükleyin: depo sayfası → <b>Add file → Upload files</b> → dosyaları sürükleyin → <b>Commit changes</b>. Uygulama bir sonraki açılışta yeni sürümü kendiliğinden alır.</div>
           <div class="gm-actions">
             <button class="btn btn-secondary" onclick="gmDisaAktar('db')">mevzuat_veritabani.json</button>
@@ -271,8 +297,12 @@
             <button class="btn btn-secondary" onclick="gmDisaAktar('gunluk')">Değişiklik günlüğü</button>
           </div>
 
-          <h3>📚 Kayıtlı mevzuatlar</h3>
+
+          </details>
+          <details class="gm-bolum">
+            <summary>📚 Kayıtlı mevzuatlar</summary>
           <div id="gmListe"></div>
+          </details>
         </div>
       </div>
     </div>`;
@@ -291,7 +321,7 @@
         if (typeof toggleSidebar === 'function') { const sb = document.getElementById('settingsSidebar'); if (sb && sb.classList.contains('open')) toggleSidebar(); }
         const sel = document.getElementById('gmMevzuat');
         const onceki = sel.value;
-        sel.innerHTML = mevzuatDB.map((m, i) => m ? `<option value="${esc(m.mevzuat_adi)}">${esc(m.mevzuat_adi)}</option>` : '').join('') + '<option value="__yeni__">➕ Yeni mevzuat ekle…</option>';
+        sel.innerHTML = '<option value="">— Mevzuat seçin —</option>' + mevzuatDB.map((m, i) => m ? `<option value="${esc(m.mevzuat_adi)}">${esc(m.mevzuat_adi)}</option>` : '').join('') + '<option value="__yeni__">➕ Yeni mevzuat ekle…</option>';
         if (onceki && [...sel.options].some(o => o.value === onceki)) sel.value = onceki;
         document.getElementById('gmModal').style.display = 'flex';
         gmSecimDegisti(); gmGecmisCiz(); gmListeCiz(); gmBulutGunluguCiz(); gmTopluYenile(); gmKaynakSatiriCiz(); gmGhDurum();
@@ -434,7 +464,7 @@
         throw new Error('ek dosyası indirilemedi');
     }
     // Metin kutusuna getir (ve önizle)
-    window.gmKaynakGetir = async function (k, pencereden) {
+    window.gmKaynakGetir = async function (k, pencereden, sessiz) {
         const kay = seciliKaynak(), d = document.getElementById('gmKaynakDurum'); if (!kay) return;
         try {
             d.textContent = 'Metin getiriliyor…';
@@ -442,11 +472,12 @@
             document.querySelector(`#gmModal input[name=gmMod][value=${k < 0 ? 'tam' : 'ek'}]`).checked = true;
             gmSecimDegisti();
             document.getElementById('gmMetin').value = metin;
+            if (k < 0) _otoMetin = metin;
             gmFarkGoster();
             if (pencereden) gmKaynakPKapat();
             await gmKaynakSatiriCiz();
             d.textContent = `✅ ${k < 0 ? 'Güncel metin' : 'Ek metni'} metin kutusuna alındı — kaynak: ${kaynak}. Aşağıdaki farkı inceleyip uygulayın.`;
-            document.getElementById('gmFark').scrollIntoView({ behavior: 'smooth', block: 'center' });
+            if (!sessiz) document.getElementById('gmFark').scrollIntoView({ behavior: 'smooth', block: 'center' });
         } catch (e) { d.textContent = '⚠ ' + e.message; }
     };
     // Uygulama içi pencere: resmî sayfa (çerçeve) ya da metin görünümü
@@ -515,7 +546,7 @@
     window.gmBulutGunluguCiz = gmBulutGunluguCiz;
     window.gmKapat = function () { document.getElementById('gmModal').style.display = 'none'; };
 
-    window.gmSecimDegisti = function () {
+    window.gmSecimDegisti = function (kullanici) {
         const yeni = document.getElementById('gmMevzuat').value === '__yeni__';
         document.getElementById('gmYeniAdSatir').style.display = yeni ? 'block' : 'none';
         document.getElementById('gmMaddeSecenek').style.display = yeni ? 'none' : 'block';
@@ -528,7 +559,20 @@
         document.getElementById('gmMaddeNo').placeholder = gmMod() === 'ek' ? "Yapıştırdığınız metinde 'EK-1' başlığı yoksa ek numarasını yazın (örn. 1)" : "Yapıştırdığınız metinde 'MADDE 7 –' başlığı yoksa madde numarasını yazın (örn. 7)";
         _onizleme = null; document.getElementById('gmUygulaBtn').disabled = true; document.getElementById('gmFark').innerHTML = '';
         if (typeof gmKaynakSatiriCiz === 'function' && _kaynak) gmKaynakSatiriCiz();
+        // Listeden mevzuat seçilince resmî metin kendiliğinden metin kutusuna gelir (kutu boşsa ya da önceki otomatik metinse)
+        const mk = document.getElementById('gmMetin');
+        if (kullanici === true && !_otoGetiriyor && !yeni && document.getElementById('gmMevzuat').value && gmMod() === 'tam') {
+            if (!mk.value.trim() || mk.value === _otoMetin) gmOtomatikGetir();
+        } else if (kullanici === true && mk.value && mk.value === _otoMetin) { mk.value = ''; _otoMetin = ''; }
     };
+    let _otoGetiriyor = false, _otoMetin = '';
+    async function gmOtomatikGetir() {
+        try { await gmKaynakSatiriCiz(); } catch (e) { return; }
+        const kay = seciliKaynak(); if (!kay) return;
+        if (!(kay.ayna && kay.ayna.slug) && !proxyAdresi()) return;
+        _otoGetiriyor = true;
+        try { await gmKaynakGetir(-1, false, true); } finally { _otoGetiriyor = false; }
+    }
 
     async function dosyaMetni(f) {
         const buf = await f.arrayBuffer();
@@ -986,6 +1030,92 @@
     };
 
     // =====================================================================
+    // E) BEKLEYEN RESMÎ GÜNCELLEMELER: Actions'ın çektiği resmî metinleri veritabanıyla karşılaştırır; kullanıcı onaylarsa uygulanır
+    // =====================================================================
+    const KEY_YOKSAY = 'gm_yoksay';
+    let _bekleyen = [], _taraniyor = false;
+    function kisaHash(t) { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
+    function yoksayOku() { try { return JSON.parse(localStorage.getItem(KEY_YOKSAY) || '{}') || {}; } catch (e) { return {}; } }
+    function dbImza() { try { return mevzuatDB.length + ':' + mevzuatDB.map(m => (m && m.guncelleme) || '').sort().pop(); } catch (e) { return ''; } }
+    function bekleyenArayuzGuncelle() {
+        const n = _bekleyen.length;
+        const rozet = document.getElementById('gmBekleyenRozet'); if (rozet) rozet.innerHTML = n ? `<span class="gm-rozet">${n}</span>` : '';
+        const dugme = document.getElementById('gmBekleyenSidebarBtn');
+        if (dugme) dugme.textContent = n ? `🔔 Bekleyen resmî güncellemeler (${n})` : '🔔 Bekleyen resmî güncellemeler';
+        const b = document.getElementById('gmBanner'); if (!b) return;
+        let gizli = false; try { gizli = sessionStorage.getItem('gm_banner_gizli') === '1'; } catch (e) { /* */ }
+        document.getElementById('gmBannerSayi').textContent = n;
+        b.style.display = (n && !gizli) ? 'flex' : 'none';
+    }
+    window.gmBannerGizle = function () { try { sessionStorage.setItem('gm_banner_gizli', '1'); } catch (e) { /* */ } bekleyenArayuzGuncelle(); };
+    window.gmBekleyenAc = function () {
+        gmAc();
+        const d = document.querySelector('#gmModal details.gm-bolum'); if (d) { d.open = true; setTimeout(() => d.scrollIntoView({ block: 'start' }), 50); }
+        if (!_bekleyen.length && !_taraniyor) gmBekleyenTara(true);
+    };
+    function bekleyenCiz() {
+        const liste = document.getElementById('gmBekleyenListe'), btn = document.getElementById('gmBekleyenBtn'); if (!liste) return;
+        btn.disabled = !_bekleyen.length;
+        liste.innerHTML = _bekleyen.map((x, i) => `<div class="gm-box-fark">
+            <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;"><input type="checkbox" class="gmBkSec" data-i="${i}" checked style="margin-top:4px;"> <span><b>${esc(x.ad)}</b><br><span style="color:var(--text-muted);font-size:0.82rem;">${esc(MP.diffOzet(x.o.diff))}</span></span></label>
+            ${x.uyarilar.map(u => `<div class="gm-uyari">⚠ ${esc(u)}</div>`).join('')}
+            <details><summary>Farkları göster</summary>${x.html}</details>
+            <div style="margin-top:6px;"><button class="btn btn-secondary btn-sm" onclick="gmBekleyenYoksay(${i})">Bu sürümü yoksay</button></div></div>`).join('');
+    }
+    window.gmBekleyenYoksay = function (i) {
+        const x = _bekleyen[i]; if (!x) return;
+        const y = yoksayOku(); y[x.imza] = Date.now(); try { localStorage.setItem(KEY_YOKSAY, JSON.stringify(y)); } catch (e) { /* */ }
+        _bekleyen.splice(i, 1); bekleyenCiz(); bekleyenArayuzGuncelle();
+        const d = document.getElementById('gmBekleyenDurum'); if (d) d.textContent = _bekleyen.length ? `${_bekleyen.length} mevzuatta resmî kaynakla fark var.` : 'Bekleyen güncelleme yok.';
+    };
+    window.gmBekleyenTara = async function (zorla) {
+        if (_taraniyor) return; _taraniyor = true;
+        const durum = document.getElementById('gmBekleyenDurum');
+        const yaz = t => { if (durum) durum.textContent = t; };
+        try {
+            if (!Array.isArray(mevzuatDB) || !mevzuatDB.length) { yaz('Veritabanı henüz yüklenmedi.'); return; }
+            await kaynakYukle();
+            if (!_kaynak.ayna) { _bekleyen = []; yaz('Resmî kaynak kopyası bulunamadı (GitHub Actions henüz çalışmamış olabilir).'); return; }
+            const imza = _kaynak.ayna.tarih + '|' + dbImza();
+            let onbellek = null; try { onbellek = JSON.parse(localStorage.getItem('gm_tara_onbellek') || 'null'); } catch (e) { /* */ }
+            if (!zorla && onbellek && onbellek.imza === imza && onbellek.adet === 0) { _bekleyen = []; bekleyenCiz(); yaz(`Resmî kaynakla fark yok. Son kaynak çekimi: ${new Date(_kaynak.ayna.tarih).toLocaleString('tr-TR')}.`); return; }
+            yaz('Resmî metinler veritabanıyla karşılaştırılıyor…');
+            const yoksay = yoksayOku(), sonuc = [], liste = _kaynak.liste.filter(k => k.ayna && k.ayna.slug);
+            let sira = 0, hata = 0;
+            const isci = async () => {
+                while (sira < liste.length) {
+                    const k = liste[sira++];
+                    try {
+                        const metin = await kaynakMetniGetir(k.ayna.slug);
+                        const r = onizlemeUret({ rol: 'ana', ad: k.ad, metin }, a => { const i = MP.findRegulationIndex(mevzuatDB, a); return i >= 0 ? mevzuatDB[i] : null; });
+                        if (r.hata || !r.o || !r.o.degisiklikVar || !r.o.diff) continue;
+                        const im = kisaHash(MP.normName(k.ad) + '|' + kisaHash(metin));
+                        if (yoksay[im]) continue;
+                        sonuc.push({ ad: r.o.ad || k.ad, o: r.o, html: r.html, uyarilar: r.uyarilar || [], imza: im });
+                    } catch (e) { hata++; }
+                }
+            };
+            await Promise.all([isci(), isci(), isci(), isci(), isci()]);
+            sonuc.sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
+            _bekleyen = sonuc; bekleyenCiz();
+            if (!hata) { try { localStorage.setItem('gm_tara_onbellek', JSON.stringify({ imza, adet: sonuc.length })); } catch (e) { /* */ } }
+            yaz((sonuc.length ? `${sonuc.length} mevzuatta resmî kaynakla fark var. İnceleyip onayladıklarınızı uygulayın.` : 'Resmî kaynakla fark yok; her şey güncel.') + ` Son kaynak çekimi: ${new Date(_kaynak.ayna.tarih).toLocaleString('tr-TR')}.` + (hata ? ` (${hata} metin alınamadı.)` : ''));
+        } catch (e) { yaz('Kontrol yapılamadı: ' + e.message); }
+        finally { _taraniyor = false; bekleyenArayuzGuncelle(); }
+    };
+    window.gmBekleyenUygula = async function () {
+        const secilen = [...document.querySelectorAll('#gmBekleyenListe .gmBkSec')].filter(c => c.checked).map(c => _bekleyen[+c.dataset.i]).filter(Boolean);
+        if (!secilen.length) { alert('Uygulanacak mevzuat seçilmedi.'); return; }
+        const btn = document.getElementById('gmBekleyenBtn'); btn.disabled = true;
+        try {
+            const ozet = await uygulaToplu(secilen.map(x => x.o), 'Resmî kaynak (mevzuat.gov.tr) — kullanıcı onayıyla ' + new Date().toLocaleDateString('tr-TR'));
+            _bekleyen = _bekleyen.filter(x => !secilen.includes(x)); bekleyenCiz(); bekleyenArayuzGuncelle();
+            try { localStorage.removeItem('gm_tara_onbellek'); } catch (e) { /* */ }
+            document.getElementById('gmBekleyenDurum').innerHTML = `<div class="gm-ok">✅ Uygulandı: ${esc(ozet)}. Tüm cihazlarda geçerli olması için aşağıdaki «GitHub'a gönder ve yedekle» bölümünü kullanın.</div>`;
+        } catch (e) { alert('Uygulanamadı: ' + e.message); btn.disabled = false; }
+    };
+
+    // =====================================================================
     // D) BAŞLATMA: arayüze düğmeleri yerleştir
     // =====================================================================
     window.merkezBaslat = function () {
@@ -993,6 +1123,14 @@
             document.head.insertAdjacentHTML('beforeend', '<style>' + CSS + '</style>');
             document.body.insertAdjacentHTML('beforeend', MODAL_HTML);
         }
+        if (!document.getElementById('gmBanner')) {
+            const nav = document.querySelector('.tabs-nav');
+            if (nav) nav.insertAdjacentHTML('afterend', `<div id="gmBanner"><span>🔔 <b id="gmBannerSayi">0</b> mevzuatta resmî kaynakla fark bulundu.</span>
+                <button class="btn btn-primary btn-sm" onclick="gmBekleyenAc()">İncele ve onayla</button> <button class="btn btn-secondary btn-sm" onclick="gmBannerGizle()">Sonra</button></div>`);
+        }
+        let deneme = 0;
+        const dene = () => { if ((!Array.isArray(mevzuatDB) || !mevzuatDB.length) && deneme++ < 10) { setTimeout(dene, 2500); return; } gmBekleyenTara(false); };
+        setTimeout(dene, 4000);
         tablolariYukle();
     };
 })();

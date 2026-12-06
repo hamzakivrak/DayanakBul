@@ -58,8 +58,10 @@ jobs:
           push_dir tanilama tanilama
           push_dir mevzuat_dizin mevzuat-dizini
 
-      - name: Değişiklik varsa Pull Request aç
-        if: steps.g.outputs.degisti == 'true'
+      # Artık Pull Request açılmıyor: değişiklikler uygulamada «Bekleyen resmî güncellemeler» olarak görünür ve kullanıcı onayıyla uygulanır.
+      # Eski davranışa dönmek için aşağıdaki 'if: false' satırını silin.
+      - name: Değişiklik varsa Pull Request aç (kapalı)
+        if: false && steps.g.outputs.degisti == 'true'
         env:
           GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
