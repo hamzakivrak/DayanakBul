@@ -56,6 +56,15 @@
         .sidebar-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); }
         .sidebar-close:hover { color: var(--danger); }
         .sidebar-content { padding: 20px; display: flex; flex-direction: column; gap: 20px; }
+        .ayar-bolum { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
+        .ayar-bolum > summary { cursor: pointer; font-weight: 700; padding: 12px 14px; list-style: none; display: flex; align-items: center; gap: 8px; user-select: none; }
+        .ayar-bolum > summary::-webkit-details-marker { display: none; }
+        .ayar-bolum > summary::after { content: "▸"; margin-left: auto; color: var(--text-muted); transition: transform .2s; }
+        .ayar-bolum[open] > summary { border-bottom: 1px solid var(--border); background: rgba(79,70,229,0.06); }
+        .ayar-bolum[open] > summary::after { transform: rotate(90deg); }
+        .ayar-ic { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
+        .ayar-ic .status-badge { box-sizing: border-box; max-width: 100%; }
+        .ayar-ic > .setting-group, .ayar-ic .setting-group { box-shadow: none; }
         .setting-group { background: var(--card-bg); padding: 15px; border-radius: 8px; border: 1px solid var(--border); }
 
         /* TAB KONTROLLERİ */
@@ -242,16 +251,6 @@
                 <button class="btn btn-sm" style="background:#0f766e;color:#fff;" onclick="mevzuatOkuyucuAra(document.getElementById('okDisAra').value,true)" title="; sonrasındaki mevzuatın resmî sayfasını açılır pencerede açar">🌐 mevzuat.gov.tr'de aç</button>
             </div>
         </div>
-        <div class="card independent-search-card" onclick="openZipSearchModal('')">
-            <div style="display: flex; align-items: center; gap: 15px;">
-                <span style="font-size: 2.5rem;">📖</span>
-                <div>
-                    <h3>Bağımsız Mevzuat Arşivi (Arama Motoru)</h3>
-                    <p>İhlal girmeden, orijinal arşivin içinde özgürce arama yapın ve maddeleri detaylıca inceleyin.</p>
-                </div>
-            </div>
-            <button class="btn btn-primary">🔍 Arşivi Aç</button>
-        </div>
     </div>
 
     <div id="tab2" class="tab-content">
@@ -306,40 +305,25 @@
         <button class="sidebar-close" onclick="toggleSidebar()">&times;</button>
     </div>
     <div class="sidebar-content">
-        <div class="setting-group">
-            <label>📎 Dayanakta "Alt Atıflar"</label>
-            <label style="font-weight:400;font-size:0.85rem;display:flex;gap:8px;align-items:flex-start;cursor:pointer;"><input type="checkbox" id="chkAltAtifGizle" onchange="setAltAtifGizle(this.checked)"> <span>Dayanak yazılırken "(Alt Atıflar: …)" bölümünü gösterme (varsayılan: gösterme).<br><small style="color:var(--text-muted)">Bir ek birden çok maddeye atıf alıyorsa, diğer maddeler bu etiketle yazılır.</small></span></label>
-            <script>try{document.getElementById('chkAltAtifGizle').checked=localStorage.getItem('altAtifGizle')!=='0';}catch(e){}</script>
-            <div style="margin-top:10px;font-size:0.85rem;">🧠 Öğrenilen eşleştirme: <b id="ogrenmeSayi">0</b> <button type="button" class="btn btn-sm" style="padding:2px 8px;font-size:0.75rem;margin-left:6px;" onclick="ogrenmeSenkronDugme()">☁ GitHub ile senkronla</button><button type="button" class="btn btn-sm" style="padding:2px 8px;font-size:0.75rem;margin-left:6px;" onclick="ogrenmeTemizle()">Temizle</button><br><span id="ogrenmeDurum" style="font-size:0.78rem;color:var(--text-muted);"></span><br><small style="color:var(--text-muted)">Raporda "🧠 Bunu öğren"e bastığınız ihlal→hüküm çiftleri saklanır; benzer ihlallerde öncelikli önerilir. GitHub token kayıtlıysa her öğrenişte depodaki <code>ogrenme.json</code> dosyasına otomatik yazılır, her cihaz aynı birikimi okur.</small></div>
-            <script>try{var _o=JSON.parse(localStorage.getItem('isg_ogrenme')||'[]').filter(function(e){return !e.silindi});document.getElementById('ogrenmeSayi').textContent=_o.length;}catch(e){}</script>
-            <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);">
-                <div style="font-weight:700;font-size:0.9rem;margin-bottom:6px;">🔗 GitHub bağlantısı <span id="ghTik" style="margin-left:6px;"></span></div>
-                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
-                    <input type="text" id="ghRepoGirdi" placeholder="kullanıcı/depo (örn. hamzakivrak/DayanakBul)" style="flex:1;min-width:200px;padding:7px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text-main);font-size:0.85rem;" autocomplete="off">
-                    <input type="password" id="ghTokenGirdi" placeholder="github_pat_…" style="flex:1;min-width:200px;padding:7px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text-main);font-size:0.85rem;" autocomplete="off">
-                    <button type="button" class="btn btn-sm" style="padding:6px 12px;font-size:0.8rem;background:var(--primary);color:#fff;" onclick="ghKaydetDogrula()">Kaydet ve doğrula</button>
-                    <button type="button" class="btn btn-sm" style="padding:6px 10px;font-size:0.8rem;" onclick="ghSil()">Sil</button>
-                </div>
-                <div id="ghDurumMetin" style="font-size:0.8rem;margin-top:5px;color:var(--text-muted);"></div>
-                <small style="color:var(--text-muted)">Token yalnız bu cihazda saklanır. Öğrenen eşleştirme senkronu ve Güncelleme Merkezi'ndeki "GitHub'a gönder" aynı bilgiyi kullanır. Fine-grained token: yalnız bu depo, <i>Contents: Read and write</i>.</small>
-            </div>
-        </div>
-        <div class="setting-group">
+        <details class="ayar-bolum" data-bolum="Görünüm">
+            <summary>🎨 Görünüm</summary>
+            <div class="ayar-ic">
             <label>🎨 Görünüm Teması</label>
             <select id="themeSelector" onchange="changeTheme(this.value)">
                 <option value="light">Varsayılan (Aydınlık)</option>
                 <option value="dark">Karanlık Mod (Dark)</option>
                 <option value="ocean">Okyanus (Mavi/Yeşil)</option>
             </select>
-        </div>
-
-        <div class="setting-group">
+            </div>
+        </details>
+        <details class="ayar-bolum" data-bolum="Yapay Zeka ve API Key'ler">
+            <summary>🤖 Yapay Zeka ve API Key'ler</summary>
+            <div class="ayar-ic">
             <label>🤖 Öncelikli Yapay Zeka</label>
             <select id="primaryAISelector" onchange="changePrimaryAI(this.value)">
                 <option value="gemini" selected>Gemini 2.5 Flash (Önerilen)</option>
                 <option value="groq">Grok Llama (Yedek Sistem)</option>
             </select>
-        </div>
 
         <details class="setting-group" id="apiKeyDetails">
             <summary id="apiKeySummary" style="cursor:pointer;font-weight:700;">🔑 API Key'ler (tıklayıp açın)</summary>
@@ -370,20 +354,57 @@
 
             </div>
         </details>
-
-        <div class="setting-group">
+            </div>
+        </details>
+        <details class="ayar-bolum" data-bolum="Eşleştirme ve Öğrenme">
+            <summary>🧠 Eşleştirme ve Öğrenme</summary>
+            <div class="ayar-ic">
+            <label>📎 Dayanakta "Alt Atıflar"</label>
+            <label style="font-weight:400;font-size:0.85rem;display:flex;gap:8px;align-items:flex-start;cursor:pointer;"><input type="checkbox" id="chkAltAtifGizle" onchange="setAltAtifGizle(this.checked)"> <span>Dayanak yazılırken "(Alt Atıflar: …)" bölümünü gösterme (varsayılan: gösterme).<br><small style="color:var(--text-muted)">Bir ek birden çok maddeye atıf alıyorsa, diğer maddeler bu etiketle yazılır.</small></span></label>
+            <script>try{document.getElementById('chkAltAtifGizle').checked=localStorage.getItem('altAtifGizle')!=='0';}catch(e){}</script>
+            <div style="margin-top:10px;font-size:0.85rem;">🧠 Öğrenilen eşleştirme: <b id="ogrenmeSayi">0</b> <button type="button" class="btn btn-sm" style="padding:2px 8px;font-size:0.75rem;margin-left:6px;" onclick="ogrenmeSenkronDugme()">☁ GitHub ile senkronla</button><button type="button" class="btn btn-sm" style="padding:2px 8px;font-size:0.75rem;margin-left:6px;" onclick="ogrenmeTemizle()">Temizle</button><br><span id="ogrenmeDurum" style="font-size:0.78rem;color:var(--text-muted);"></span><br><small style="color:var(--text-muted)">Raporda "🧠 Bunu öğren"e bastığınız ihlal→hüküm çiftleri saklanır; benzer ihlallerde öncelikli önerilir. GitHub token kayıtlıysa her öğrenişte depodaki <code>ogrenme.json</code> dosyasına otomatik yazılır, her cihaz aynı birikimi okur.</small></div>
+            <script>try{var _o=JSON.parse(localStorage.getItem('isg_ogrenme')||'[]').filter(function(e){return !e.silindi});document.getElementById('ogrenmeSayi').textContent=_o.length;}catch(e){}</script>
+            </div>
+        </details>
+        <details class="ayar-bolum" data-bolum="GitHub Bağlantısı">
+            <summary>☁️ GitHub Bağlantısı</summary>
+            <div class="ayar-ic">
+            <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);">
+                <div style="font-weight:700;font-size:0.9rem;margin-bottom:6px;">🔗 GitHub bağlantısı <span id="ghTik" style="margin-left:6px;"></span></div>
+                <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
+                    <input type="text" id="ghRepoGirdi" placeholder="kullanıcı/depo (örn. hamzakivrak/DayanakBul)" style="flex:1;min-width:200px;padding:7px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text-main);font-size:0.85rem;" autocomplete="off">
+                    <input type="password" id="ghTokenGirdi" placeholder="github_pat_…" style="flex:1;min-width:200px;padding:7px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text-main);font-size:0.85rem;" autocomplete="off">
+                    <button type="button" class="btn btn-sm" style="padding:6px 12px;font-size:0.8rem;background:var(--primary);color:#fff;" onclick="ghKaydetDogrula()">Kaydet ve doğrula</button>
+                    <button type="button" class="btn btn-sm" style="padding:6px 10px;font-size:0.8rem;" onclick="ghSil()">Sil</button>
+                </div>
+                <div id="ghDurumMetin" style="font-size:0.8rem;margin-top:5px;color:var(--text-muted);"></div>
+                <small style="color:var(--text-muted)">Token yalnız bu cihazda saklanır. Öğrenen eşleştirme senkronu ve Güncelleme Merkezi'ndeki "GitHub'a gönder" aynı bilgiyi kullanır. Fine-grained token: yalnız bu depo, <i>Contents: Read and write</i>.</small>
+            </div>
+            </div>
+        </details>
+        <details class="ayar-bolum" data-bolum="Mevzuat Verisi">
+            <summary>📚 Mevzuat Verisi</summary>
+            <div class="ayar-ic">
+                <button class="btn btn-primary btn-sm" style="width:100%;margin-bottom:8px;" onclick="toggleSidebar(); gmAc()">🔄 Mevzuat Güncelleme Merkezi</button>
+                <button class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:8px;" onclick="hardSyncFromCloud()">🔄 Buluttan Zorla Güncelle</button>
+                <button class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:12px;" onclick="toggleSidebar(); document.getElementById('parserModal').style.display='flex'">📚 ZIP'ten JSON Üret</button>
             <label>📂 Veritabanı (.json)</label>
             <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:5px;">Buluttan otomatik çekilir. Manuel yüklemek için:</p>
             <input type="file" id="jsonFile" accept=".json" style="cursor: pointer; margin-bottom:5px; padding: 5px;">
             <div id="dbStatus" class="status-badge" style="display: none; width:100%; justify-content:center;"></div>
-        </div>
-
-        <div class="setting-group">
-            <label>🛠️ Teknik Araçlar</label>
-            <button class="btn btn-secondary btn-sm" style="width: 100%; margin-bottom: 8px;" onclick="hardSyncFromCloud()">🔄 Buluttan Zorla Güncelle</button>
-            <button class="btn btn-secondary btn-sm" style="width: 100%; margin-bottom: 8px;" onclick="toggleSidebar(); document.getElementById('parserModal').style.display='flex'">📚 ZIP'ten JSON Üret</button>
-            <button class="btn btn-secondary btn-sm" style="width: 100%;" onclick="toggleSidebar(); document.getElementById('debugModal').style.display='flex'">🐞 Hata Ayıklama (Debug)</button>
-        </div>
+            </div>
+        </details>
+        <details class="ayar-bolum" data-bolum="Gelişmiş">
+            <summary>🛠️ Gelişmiş</summary>
+            <div class="ayar-ic">
+                <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="toggleSidebar(); document.getElementById('debugModal').style.display='flex'">🐞 Hata Ayıklama (Debug)</button>
+            </div>
+        </details>
+        <script>
+        (function(){var K='isg_ayar_bolumleri',a={};try{a=JSON.parse(localStorage.getItem(K)||'{}');}catch(e){}
+        document.querySelectorAll('#settingsSidebar details.ayar-bolum').forEach(function(d){var b=d.getAttribute('data-bolum');if(b in a)d.open=!!a[b];
+        d.addEventListener('toggle',function(){a[b]=d.open;try{localStorage.setItem(K,JSON.stringify(a));}catch(e){}});});})();
+        </script>
     </div>
 </div>
 

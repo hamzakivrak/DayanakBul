@@ -992,15 +992,6 @@
         if (!document.getElementById('gmModal')) {
             document.head.insertAdjacentHTML('beforeend', '<style>' + CSS + '</style>');
             document.body.insertAdjacentHTML('beforeend', MODAL_HTML);
-            const kart = document.querySelector('#tab1 .independent-search-card');
-            if (kart) kart.insertAdjacentHTML('afterend', `
-                <div class="card independent-search-card" onclick="gmAc()">
-                    <div style="display:flex;align-items:center;gap:15px;"><span style="font-size:2.5rem;">🔄</span>
-                        <div><h3>Mevzuat Güncelleme Merkezi</h3><p>Bir kanun ya da yönetmelik değişti mi? Word/txt dosyalarını (birden çok) yükleyin ya da metni yapıştırın; farkları görün, kaydedin.</p></div>
-                    </div><button class="btn btn-primary">🔄 Güncelle</button>
-                </div>`);
-            const hedef = [...document.querySelectorAll('#settingsSidebar button')].find(b => /Buluttan Zorla/.test(b.textContent));
-            if (hedef) hedef.insertAdjacentHTML('beforebegin', `<button class="btn btn-primary btn-sm" style="width:100%;margin-bottom:8px;" onclick="gmAc()">🔄 Mevzuat Güncelleme Merkezi</button>`);
         }
         tablolariYukle();
     };
