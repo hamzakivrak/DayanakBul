@@ -1,0 +1,43 @@
+Kalıp {"tur":"","ifade":"","kalip":0} → HTTP 600  | FormValidate
+Kalıp {"tur":"","ifade":"","kalip":1} → HTTP 600  | FormValidate
+Kalıp {"tur":"","ifade":"","kalip":2} → HTTP 600  | FormValidate
+Kalıp {"tur":"","ifade":"","kalip":3} → HTTP 600  | FormValidate
+Kalıp {"tur":"","ifade":"","kalip":4} → HTTP 600  | FormValidate
+Kalıp {"tur":"","ifade":"","kalip":5} → HTTP 600  | FormValidate
+Kalıp {"tur":"","ifade":"","kalip":6} → HTTP 200  VERİ VAR
+Çalışan kalıp: {"tur":"","ifade":"","kalip":6}
+Toplam kayıt (recordsFiltered/recordsTotal): 918 918 | örnek satır: {"mevzuatNo":"7598","mevAdi":"TÜRK KIZILAY KANUNU","kabulTarih":"18.11.2026","kabulTarihDosyaPath":null,"resmiGazeteTarihi":"28.11.2026","resmiGazeteSayisi":"33444","mevzuatTertip":"5","nitelik":null,"mukerrer":"HAYIR","resmiGazeteTarihiYilBaslangic":null,"resmiGazeteTarihiYilBitis":null,"aranacakYe
+Tam örnek satır: {"mevzuatNo":"7598","mevAdi":"TÜRK KIZILAY KANUNU","kabulTarih":"18.11.2026","kabulTarihDosyaPath":null,"resmiGazeteTarihi":"28.11.2026","resmiGazeteSayisi":"33444","mevzuatTertip":"5","nitelik":null,"mukerrer":"HAYIR","resmiGazeteTarihiYilBaslangic":null,"resmiGazeteTarihiYilBitis":null,"aranacakYer":0,"mevzuatTur":1,"tuzukMevzuatTur":0,"fileType":1,"mevzuatTurEnumString":"Kanunlar","url":"mevzuat?MevzuatNo=7598&MevzuatTur=1&MevzuatTertip=5","docUrl":null,"pdfUrl":null,"tur":1,"isPlainTextBlank":false,"resmiGazeteTarihiGun":"28","resmiGazeteTarihiAy":"11","resmiGazeteTarihiYil":"2026","resmiGazeteUrl":null,"hasDoc":false,"hasOldLaw":false,"highlightText":null,"mevzuatNoCombine":null}
+tür 1 toplam 918 alınan 918
+tür 2 toplam 107 alınan 107
+tür 3 sayfa atlandı, başlangıç 4100 HTTP 200 <!DOCTYPE html> <html> <head> <title>T.C. Cumhurbaşkanlı
+tür 3 sayfa atlandı, başlangıç 7200 HTTP 200 <!DOCTYPE html> <html> <head> <title>T.C. Cumhurbaşkanlı
+tür 3 toplam 8848 alınan 8648
+tür 4 toplam 63 alınan 63
+tür 5 toplam 185 alınan 168
+tür 6 sayfa atlandı, başlangıç 1100 HTTP 200 <!DOCTYPE html> <html> <head> <title>T.C. Cumhurbaşkanlı
+tür 6 sayfa atlandı, başlangıç 4200 HTTP 200 <!DOCTYPE html> <html> <head> <title>T.C. Cumhurbaşkanlı
+tür 6 sayfa atlandı, başlangıç 7300 HTTP 200 <!DOCTYPE html> <html> <head> <title>T.C. Cumhurbaşkanlı
+tür 6 sayfa atlandı, başlangıç 10400 HTTP 200 <!DOCTYPE html> <html> <head> <title>T.C. Cumhurbaşkanlı
+tür 6 sayfa atlandı, başlangıç 13500 HTTP 200 <!DOCTYPE html> <html> <head> <title>T.C. Cumhurbaşkanlı
+tür 6 sayfa atlandı, başlangıç 16600 HTTP 200 <!DOCTYPE html> <html> <head> <title>T.C. Cumhurbaşkanlı
+tür 6 toplam 19209 alınan 18609
+tür 7 sayfa atlandı, başlangıç 400 HTTP 200 <!DOCTYPE html> <html> <head> <title>T.C. Cumhurbaşkanlı
+tür 7 sayfa atlandı, başlangıç 3500 HTTP 200 <!DOCTYPE html> <html> <head> <title>T.C. Cumhurbaşkanlı
+tür 7 toplam 3664 alınan 3464
+tür 8 sayfa atlandı, başlangıç 2900 HTTP 200 <!DOCTYPE html> <html> <head> <title>T.C. Cumhurbaşkanlı
+tür 8 toplam 5036 alınan 4936
+tür 9 sayfa atlandı, başlangıç 900 HTTP 200 <!DOCTYPE html> <html> <head> <title>T.C. Cumhurbaşkanlı
+tür 9 sayfa atlandı, başlangıç 4000 HTTP 200 <!DOCTYPE html> <html> <head> <title>T.C. Cumhurbaşkanlı
+tür 9 toplam 4488 alınan 4288
+tür 10 toplam 148 alınan 148
+tür 11 sayfa atlandı, başlangıç 2400 HTTP 200 <!DOCTYPE html> <html> <head> <title>T.C. Cumhurbaşkanlı
+tür 11 sayfa atlandı, başlangıç 5500 HTTP 200 <!DOCTYPE html> <html> <head> <title>T.C. Cumhurbaşkanlı
+tür 11 sayfa atlandı, başlangıç 8600 HTTP 200 <!DOCTYPE html> <html> <head> <title>T.C. Cumhurbaşkanlı
+tür 11 sayfa atlandı, başlangıç 11700 HTTP 200 <!DOCTYPE html> <html> <head> <title>T.C. Cumhurbaşkanlı
+tür 11 sayfa atlandı, başlangıç 14800 HTTP 200 <!DOCTYPE html> <html> <head> <title>T.C. Cumhurbaşkanlı
+tür 11 sayfa atlandı, başlangıç 17900 HTTP 200 <!DOCTYPE html> <html> <head> <title>T.C. Cumhurbaşkanlı
+tür 11 toplam 19209 alınan 18609
+Süre sınırı doldu, kalan türler atlandı
+Toplanan kayıt: 19246
+mevzuat_dizin/dizin.json yazıldı: 19246 mevzuat
