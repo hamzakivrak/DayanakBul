@@ -3,6 +3,7 @@ name: Mevzuat Güncelle
 on:
   schedule:
     - cron: '0 5 * * 1'        # her Pazartesi 08:00 (Türkiye saati)
+    - cron: '20 11 * * 2-6'    # yedek: Pazartesi başarısız olduysa Salı–Cumartesi yeniden dener (metinler yeniyse hiçbir şey yapmaz)
   workflow_dispatch:           # elle başlatma: Actions sekmesi → Run workflow
     inputs:
       sadece_test:
@@ -24,11 +25,22 @@ jobs:
         with:
           node-version: 22
 
+      - name: Son çekim yeterince yeni mi?
+        id: taze
+        run: |
+          yas=999
+          t=$(curl -fsS "https://raw.githubusercontent.com/${{ github.repository }}/kaynak-metinler/index.json" | node -e "let s='';process.stdin.on('data',d=>s+=d).on('end',()=>{try{console.log(JSON.parse(s).tarih)}catch(e){}})" || true)
+          [ -n "$t" ] && yas=$(( ( $(date +%s) - $(date -d "$t" +%s) ) / 86400 ))
+          echo "Son başarılı çekim: ${t:-yok} ($yas gün önce)"
+          if [ "${{ github.event.schedule }}" = "20 11 * * 2-6" ] && [ "$yas" -lt 6 ]; then echo "atla=true" >> "$GITHUB_OUTPUT"; else echo "atla=false" >> "$GITHUB_OUTPUT"; fi
+
       - name: Gerekli paket (docx / zip ekleri için)
+        if: steps.taze.outputs.atla != 'true'
         run: npm install --no-save jszip
 
       - name: mevzuat.gov.tr'den çek ve karşılaştır
         id: g
+        if: steps.taze.outputs.atla != 'true'
         run: |
           if [ "${{ github.event_name }}" = "workflow_dispatch" ] && [ "${{ inputs.sadece_test }}" = "true" ]; then
             node tools/guncelle.js --test
@@ -37,6 +49,7 @@ jobs:
           fi
 
       - name: Tüm mevzuatın ad dizinini çek (Mevzuat Okuyucu ';' araması için)
+        if: steps.taze.outputs.atla != 'true'
         continue-on-error: true
         run: node tools/dizin.js
 

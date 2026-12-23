@@ -953,6 +953,16 @@
     function saveDBMeta(res) {
         try { localStorage.setItem('isg_db_meta', JSON.stringify({ etag: res.headers.get('etag'), lm: res.headers.get('last-modified'), len: res.headers.get('content-length') })); } catch(e) {}
     }
+    async function dbyiYenile(mesaj) {
+        const res = await fetch('./mevzuat_veritabani.json?v=' + Date.now(), { cache: 'no-store' }); if (!res.ok) return false;
+        const yeni = await res.json(); if (!Array.isArray(yeni) || !yeni.length) return false;
+        if (window.oturumBagla) oturumBagla.once();
+        saveDBMeta(res); mevzuatDB = yeni; _ekIIIMap = null; saveDBToIndexedDB(yeni); precomputeTfIdf(mesaj);
+        if (window.oturumBagla) oturumBagla.sonra(mesaj);
+        return true;
+    }
+    // Eski biçimli (madde başlıkları bir önceki maddeye yapışık) önbellek
+    const eskiBicimDB = db => Array.isArray(db) && db.length > 0 && !db.some(m => m && (m.maddeler || []).some(x => x.ust_baslik));
     async function checkDBUpdate() {
         try {
             const old = JSON.parse(localStorage.getItem('isg_db_meta') || 'null');
@@ -963,9 +973,8 @@
             const diff = (cur.etag && old.etag) ? cur.etag !== old.etag : (cur.lm && old.lm) ? cur.lm !== old.lm : (cur.len && old.len && cur.len !== old.len);
             if (diff) {
                 logDebug("Buluttaki mevzuat veritabanı güncellenmiş.", "warn");
-                if (confirm("Mevzuat veritabanında yeni bir sürüm var. Şimdi güncellensin mi?")) {
-                    idbKV('readwrite', s => s.delete('AktifMevzuat')).then(() => { window.location.href = window.location.pathname + "?v=" + Date.now(); });
-                }
+                // Açık çalışma otomatik kaydedildiği ve mevzuat adına göre geri bağlandığı için yenileme gerektirmeden değiştirilir
+                await dbyiYenile('Mevzuat veritabanı güncellendi');
             }
         } catch(e) {}
     }
@@ -990,6 +999,7 @@
             req.onsuccess = () => {
                 if (req.result && req.result.length > 0) { 
                     mevzuatDB = req.result; 
+                    if (eskiBicimDB(mevzuatDB)) { dbyiYenile('Mevzuat veritabanı yenilendi').then(ok => { if (!ok) precomputeTfIdf("Hafızadan Yüklendi"); }, () => precomputeTfIdf("Hafızadan Yüklendi")); return; }
                     precomputeTfIdf("Hafızadan Yüklendi"); setTimeout(checkDBUpdate, 4000);
                 } else {
                     logDebug("Hafızada DB bulunamadı. Buluttan otomatik indiriliyor...", "warn");
@@ -1019,18 +1029,27 @@
     // ==========================================
     // ÇOKLU ATIF PARSERI
     // ==========================================
+    // İhlale dayanak olamayacak maddeler (amaç, kapsam, tanımlar, yürürlük…): eşleştirmede sona alınır, aramada görünür
+    function dusukDegerliBaslik(b) { return /^(amaç|kapsam|dayanak|tanımlar|amaç ve kapsam|amaç, kapsam|kısaltmalar|yürürlük|yürütme|atıflar|geçiş hük|geçici hük|yürürlükten kaldır|avrupa birliği|uyumlaştır|değiştirilen hük|rehber|işin durdurul|idari para ceza|teftiş, inceleme|hüküm bulunmayan)/i.test(String(b || '').trim().toLocaleLowerCase('tr-TR')); }
     function buildSearchableChunks(mevzuatObj) {
         let chunks = [];
         let kDayanak = mevzuatObj.dayanak_kanun ? (mevzuatObj.dayanak_kanun + ", ") : "";
         let mName = mevzuatObj.mevzuat_adi;
         if(mevzuatObj.maddeler) {
             mevzuatObj.maddeler.forEach(mad => {
-                if(mad.metin) chunks.push({ metin: mad.metin, dayanak: `(${kDayanak}${mName}, Madde: ${mad.madde_no})` });
+                // "Geçici 1" -> "Geçici Madde: 1", "Ek 2" -> "Ek Madde: 2"
+                const oz = String(mad.madde_no).match(/^(Geçici|Ek)\s+(.+)$/);
+                const mNo = oz ? `${oz[1]} Madde: ${oz[2]}` : `Madde: ${mad.madde_no}`;
+                const ortak = { ustBaslik: mad.ust_baslik || '', dusuk: dusukDegerliBaslik(mad.ust_baslik) || !!(oz && oz[1] === 'Geçici') };
+                const ekle = (metin, dayanak) => { if (metin) chunks.push({ metin: metin, dayanak: dayanak, ...ortak }); };
+                // Fıkra numarası olmayan maddelerde (ör. 4857) ilk cümle MADDE satırındadır; metne dahil edilir
+                const satir = /^\(\d+\)/.test(mad.baslik || '') ? '' : (mad.baslik || '');
+                ekle([satir, mad.metin].map(x => String(x || '').trim()).filter(Boolean).join(' '), `(${kDayanak}${mName}, ${mNo})`);
                 if(mad.fikralar) mad.fikralar.forEach(fik => {
-                    if(fik.metin) chunks.push({ metin: fik.metin, dayanak: `(${kDayanak}${mName}, Madde: ${mad.madde_no}(${fik.fikra_no}))` });
-                    if(fik.bentler) fik.bentler.forEach(ben => chunks.push({ metin: ben.metin, dayanak: `(${kDayanak}${mName}, Madde: ${mad.madde_no}(${fik.fikra_no}) ${ben.bent_harfi})` }));
+                    ekle(fik.metin, `(${kDayanak}${mName}, ${mNo}(${fik.fikra_no}))`);
+                    if(fik.bentler) fik.bentler.forEach(ben => ekle(ben.metin, `(${kDayanak}${mName}, ${mNo}(${fik.fikra_no}) ${ben.bent_harfi})`));
                 });
-                if(mad.bentler && (!mad.fikralar || mad.fikralar.length===0)) mad.bentler.forEach(ben => chunks.push({ metin: ben.metin, dayanak: `(${kDayanak}${mName}, Madde: ${mad.madde_no} ${ben.bent_harfi})` }));
+                if(mad.bentler && (!mad.fikralar || mad.fikralar.length===0)) mad.bentler.forEach(ben => ekle(ben.metin, `(${kDayanak}${mName}, ${mNo} ${ben.bent_harfi})`));
             });
         }
         if(mevzuatObj.ekler) {
@@ -1401,7 +1420,7 @@
             const s = c.dayanak.replace(/\)$/, '');
             const e = s.match(/, (EK[- ]?[IVX\d]+), Madde: (\S+)$/i);
             if (e) { const k = c.mevIdx + '|E|' + ekCanon(e[1]) + '|' + e[2]; if (!ipcChunkMap[k]) ipcChunkMap[k] = c; return; }
-            if (/, EK[- ]?[IVX\d]/i.test(s)) return;
+            if (/, EK[- ]?[IVX\d]/i.test(s) || /(Geçici|Ek) Madde:/.test(s)) return;
             const m = s.match(/Madde: (\S+?)(?:\((\d+)\))?(?: ([^\s,]+))?$/);
             if (m) { const k = c.mevIdx + '|A|' + m[1] + '|' + (m[2] || '') + '|' + (m[3] || ''); if (!ipcChunkMap[k]) ipcChunkMap[k] = c; }
         });
@@ -2244,7 +2263,52 @@ Kurallar:
         if (!o.length) return list;
         return o.concat(list.filter(c => !o.some(x => x.dayanak === c.dayanak)));
     }
-    function adayIyilestir(text, list, izinli) { return ogrenmeOne(text, periyodikOnce(text, list), izinli); }
+    // Belge şablonu/form metni ("……… (adı, soyadı)", "☐") hüküm değildir
+    function sablonMu(t) { t = String(t || ''); return /[☐□]|…{2,}|\.{6,}|_{5,}/.test(t) || (t.match(/imzas[ıi]|adı,? soyadı|ünvanı|\btarihi\s*:/gi) || []).length >= 3; }
+    function zayifAday(c) { return !!(c.dusuk || c.baslikMi || sablonMu(c.metin) || String(c.metin || '').trim().length < 25 || /rehber\S*\s+hazırlan|^\(?mülga/i.test(c.metin || '')); }
+    function zayiflarSona(list) { return list.filter(c => c.ogrenildi || !zayifAday(c)).concat(list.filter(c => !c.ogrenildi && zayifAday(c))); }
+    function adayIyilestir(text, list, izinli) { return ogrenmeOne(text, periyodikOnce(text, zayiflarSona(list)), izinli); }
+    // İhlal cümlelerinin ortak yüklemleri ("yapılmamıştır", "bulunmamaktadır") konuyu ayırt etmez; düşük ağırlık alır
+    const YUKLEM_KOK = /^(yapil|yapma|yapti|veril|verme|bulun|hazir|sagla|edilm|alinm|olust|secil|degil|vaziy|yeter|mevcu|eksik|uygun|isyer|calis|isver|gerek|gorev|tespi|kulla|gosti|olmad|olmay|duzen|konul)/;
+    const konuAgirlik = t => (ipcIdf[t] || 3) * (YUKLEM_KOK.test(t) ? 0.25 : 1);
+    const kontrolIhlali = text => /(^| )(periyodik|muayene|kontrol)/.test(tightNormalize(text || ''));
+    // Seçilen hükmün ihlalle ne kadar örtüştüğü: 'yuksek' | 'orta' | 'dusuk' (yalnız ekranda uyarı için; rapora yazılmaz)
+    function eslesmeGuveni(text, c) {
+        if (!c) return 'dusuk';
+        if (c.ogrenildi || c.elleSecildi) return 'yuksek';
+        const f = findPeriyodikEkIII(text); if (f && f.chunk.dayanak === c.dayanak) return 'yuksek';
+        if (zayifAday(c)) return 'dusuk';
+        if (ogrenmeBul(text, new Set([c.mevIdx]), 0.7).some(x => x.chunk.dayanak === c.dayanak)) return 'yuksek';
+        const h = ipcReady ? ipcFind(text, new Set([c.mevIdx]), 6, 0.2).find(x => ipcChunksFor(x.r).some(y => y.dayanak === c.dayanak)) : null;
+        const q = ipcTokens(ipcClean(text)), m = new Set(ipcTokens(c.metin + ' ' + (c.ustBaslik || '')));
+        const w = konuAgirlik, top = q.reduce((a, t) => a + w(t), 0) || 1, kap = q.filter(t => m.has(t)).reduce((a, t) => a + w(t), 0) / top;
+        const p = Math.max(h ? h.sc : 0, kap);
+        return p >= 0.62 ? 'yuksek' : p >= 0.4 ? 'orta' : 'dusuk';
+    }
+    // AI'sız eşleştirme: Bakanlığın İPC tablosundaki benzer ihlaller + madde başlığı + kelime araması birlikte puanlanır
+    function yerelAdaylar(text, tokens, mevler, ipcKullan) {
+        const M = new Map(), ekle = (c, p) => { if (!c || isPenaltyChunk(c)) return; const o = M.get(c.dayanak); if (!o) M.set(c.dayanak, { c: { ...c }, p }); else o.p = Math.max(o.p, p) + Math.min(o.p, p) * 0.35; };
+        if (ipcKullan && ipcReady) ipcFind(text, new Set(mevler), 8, 0.18).forEach(h => ipcChunksFor(h.r).forEach((c, i) => ekle(c, h.sc * (i ? 0.85 : 1))));
+        const q = ipcTokens(ipcClean(text)), w = konuAgirlik, top = q.reduce((a, t) => a + w(t), 0) || 1, kontrol = kontrolIhlali(text);
+        const kapsam = c => { const m = new Set(ipcTokens(c.metin)), b = new Set(ipcTokens(c.ustBaslik || '')); return q.reduce((a, t) => a + (m.has(t) ? w(t) : b.has(t) ? w(t) * 0.8 : 0), 0) / top; };
+        mevler.forEach(mi => {
+            const L = chunksByMev[mi] || [];
+            performCascadeSearch(tokens, L).matchedChunks.forEach((c, i) => ekle(c, 0.25 + 0.6 * kapsam(c) - i * 0.01));
+            L.map(c => [c, kapsam(c)]).filter(x => x[1] >= 0.4).sort((a, b) => b[1] - a[1]).slice(0, 8).forEach(([c, k]) => ekle(c, 0.75 * k));
+        });
+        const Q = new Set(q);
+        M.forEach(x => {
+            const c = x.c, b = ipcTokens(c.ustBaslik || '').filter(t => !YUKLEM_KOK.test(t));
+            // Örtüşme küçük bir paydır: yalnız İPC benzerliğiyle gelen ama konu kelimesi hiç geçmeyen hüküm öne geçmesin
+            x.p = x.p * 0.55 + kapsam(c) * 0.45;
+            if (b.length && b.every(t => Q.has(t))) x.p += 0.25;                                   // başlığı doğrudan bu konu ("Çalışan temsilcisi")
+            else if (b.length > 1) x.p += 0.2 * b.filter(t => Q.has(t)).length / b.length;
+            if (/\(1\)\)$/.test(c.dayanak)) x.p += 0.04;                                          // asıl yükümlülük çoğunlukla ilk fıkradadır
+            if (!kontrol && /periyodik kontrol/i.test(c.metin)) x.p *= 0.5;
+            if (/asıl işveren|alt işveren/i.test(c.ustBaslik || '') && !/alt ?işveren|taşeron/i.test(text)) x.p *= 0.6;
+        });
+        return [...M.values()].sort((a, b) => b.p - a.p).map(x => { x.c.tfIdfScore = x.p; return x.c; });
+    }
     // 0: öğrenilmedi, 1: öğrenildi (aynı), 2: öğrenilmiş ama sonradan düzenlendi (güncellenebilir)
     function ogrenmeDurumu(k) {
         const fr = finalReportData[k]; if (!fr || !fr.selectedData) return 0;
@@ -2393,11 +2457,8 @@ Kurallar:
             if (giris) giris.split(/[,;]+/).map(t => t.trim()).filter(Boolean).forEach(rt => { queryTokens = queryTokens.concat(getCleanTokens(rt)); });
             else { kelimesiz.push(i + 1); queryTokens = konuKelimeleri(v.text).concat(getCleanTokens(v.text).slice(0, 6)); }
             if (!queryTokens.length) { bulunamayan.push(i + 1); continue; }
-            let havuz = [];
-            checked.forEach(dbIdx => { performCascadeSearch(queryTokens, chunksByMev[dbIdx] || []).matchedChunks.forEach(m => havuz.push(m)); });
-            havuz.sort((a, b) => (b.tfIdfScore || 0) - (a.tfIdfScore || 0));
-            let uniq = [];
-            for (const r of havuz) { if (!isPenaltyChunk(r) && !uniq.some(u => u.dayanak === r.dayanak)) uniq.push(r); }
+            const srcEl = document.querySelector('input[name="matchSource"]:checked');
+            let uniq = yerelAdaylar(v.text + (giris ? ' ' + giris : ''), queryTokens, checked, !srcEl || srcEl.value === 'ipc');
             uniq = adayIyilestir(v.text, uniq, strictLabels ? new Set(checked) : null);
             let secilen = uniq[0];
             const forced = findPeriyodikEkIII(v.text);
@@ -2610,7 +2671,7 @@ ${JSON.stringify(chunk.map(d => ({
                         }
                         const izinliMev = strictLabels ? selMev : null;
                         ipcChunks = ipcChunks.length ? adayIyilestir(targetData.ihlal, ipcChunks, izinliMev) : ipcChunks;
-                        uniqueResults = ogrenmeOne(targetData.ihlal, uniqueResults, izinliMev);
+                        uniqueResults = ogrenmeOne(targetData.ihlal, zayiflarSona(uniqueResults), izinliMev);
                         let pool = ipcChunks.concat(uniqueResults.filter(u => !ipcChunks.some(x => x.dayanak === u.dayanak)));
                         altPools[vIndex] = pool.slice(0, 12);
                         let top10 = ipcChunks.length ? ipcChunks : uniqueResults.slice(0, 10);
@@ -2943,7 +3004,7 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
 
     function addSpecificToReport(vIndex, optIndex) {
         document.getElementById(`opt_${vIndex}_${optIndex}`).checked = true; 
-        const selectedData = {...window[`currentOptions_${vIndex}`][optIndex], editedMetinHtml: null, editedDayanakHtml: null}; 
+        const selectedData = {...window[`currentOptions_${vIndex}`][optIndex], editedMetinHtml: null, editedDayanakHtml: null, elleSecildi: true}; 
         const violation = violationsArray[vIndex];
         finalReportData[vIndex] = { selectedData, violation, alternatives: (finalReportData[vIndex] || {}).alternatives, altIdx: -1 }; 
         renderFinalReport(); 
@@ -3014,15 +3075,14 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
     const ALT_COUNT = 3;
     function altLabel(a) {
         const mev = mevzuatDB[a.mevIdx] ? mevzuatDB[a.mevIdx].mevzuat_adi : '';
-        let sh = /KANUNU$/i.test(mev) ? '6331 Kanunu' : mev.replace(/\s+(ile ilgili\s+)?(Hakkında\s+)?(Yönetmeliği?|Kanunu)$/i, '');
+        let sh = /KANUNU$/i.test(mev) ? ((mev.match(/^\d+/) || [''])[0] + ' s. Kanun') : mev.replace(/\s+(ile ilgili\s+)?(Hakkında\s+)?(Yönetmeliği?|Kanunu)$/i, '');
         if (sh.length > 30) sh = sh.slice(0, 30).replace(/\s+\S*$/, '') + '…';
-        const mad = (a.dayanak.match(/Madde: ([^,)]+(?:\)\s?[a-zçğıöşü])?)\)?$/i) || [])[1] || '';
-        const ek = (a.dayanak.match(/(EK-[IVX\d]+), Madde:/i) || [])[1];
-        return `${sh} · ${ek ? ek + ' ' : ''}${mad}`;
+        const d = a.dayanak.replace(/\)$/, ''), son = d.split(', ').slice(-1)[0], ek = (d.match(/, (EK-[IVX\d]+[A-Z]?)(?:, Madde: (.+))?$/i) || []);
+        return `${toTitleCaseTR(sh)} · ${ek[1] ? ek[1] + (ek[2] ? ' m.' + ek[2] : '') : son.replace(/Madde: /, 'm.')}`;
     }
     function pickAlternative(k, i) {
         const d = finalReportData[k]; if (!d || !d.alternatives || !d.alternatives[i]) return;
-        d.altIdx = i; d.selectedData = {...d.alternatives[i], editedMetinHtml: null, editedDayanakHtml: null};
+        d.altIdx = i; d.selectedData = {...d.alternatives[i], editedMetinHtml: null, editedDayanakHtml: null, elleSecildi: true};
         renderFinalReport();
     }
     function renderFinalReport() {

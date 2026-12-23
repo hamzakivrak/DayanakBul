@@ -38,7 +38,27 @@ function kaynaklariOku() {
         .filter(k => /^https?:\/\//i.test(k.url));
 }
 
+const bekle = ms => new Promise(r => setTimeout(r, ms));
+// Site zaman zaman yanıt vermiyor: bağlantı hatası / 5xx / 429 durumunda artan beklemeyle yeniden denenir
 async function indir(url) {
+    let r;
+    for (let d = 0; d < 3; d++) {
+        r = await indirTek(url);
+        if (r.ok || ![0, 429, 500, 502, 503, 504].includes(r.status)) return r;
+        if (d < 2) { log(`    … yanıt yok (${r.hata || r.status}), yeniden denenecek`); await bekle([5000, 15000][d]); }
+    }
+    return r;
+}
+// 46 kaynağı tek tek zaman aşımına uğratmadan önce sitenin ayakta olduğunu yoklar (en çok ~40 dk bekler)
+async function siteBekle(kaynaklar) {
+    const beklemeler = TEST ? [0] : [0, 60, 180, 600, 1200];
+    for (const sn of beklemeler) {
+        if (sn) { log(`Site yanıt vermiyor; ${sn} sn sonra yeniden yoklanacak…`); await bekle(sn * 1000); }
+        for (const k of kaynaklar.slice(0, 3)) { const r = await indirTek(adayAdresler(k.url)[0]); if (r.ok && r.bayt > 500) return true; }
+    }
+    return false;
+}
+async function indirTek(url) {
     const ctl = new AbortController();
     const to = setTimeout(() => ctl.abort(), 45000);
     try {
@@ -153,6 +173,11 @@ async function main() {
     }
     const db = JSON.parse(fs.readFileSync(DB_PATH, 'utf8'));
     let tablolarYenilendi = false;
+    if (!await siteBekle(kaynaklar)) {
+        const m = `mevzuat.gov.tr yanıt vermedi (${SIMDI}). Önceki metinler korunuyor; sonraki zamanlanmış çalışmada yeniden denenecek.`;
+        log(m); if (process.env.GITHUB_STEP_SUMMARY) fs.appendFileSync(process.env.GITHUB_STEP_SUMMARY, '### ⚠ ' + m + '\n');
+        process.exit(1);
+    }
 
     for (const k of kaynaklar) {
         denenenSayi++;
@@ -246,6 +271,8 @@ async function main() {
     }
 
     // ---- çıktılar
+    // Kaynakların çoğuna ulaşılamadıysa eksik kopya, uygulamanın okuduğu tam kopyanın üzerine yazılmasın
+    if (ulasilanSayi < denenenSayi * 0.8 && fs.existsSync(AYNA_DIR)) { log(`Yalnız ${ulasilanSayi}/${denenenSayi} kaynağa ulaşıldı; önceki tam kopya korunuyor.`); fs.rmSync(AYNA_DIR, { recursive: true, force: true }); aynalar.length = 0; }
     try { if (aynalar.length) fs.writeFileSync(path.join(AYNA_DIR, 'index.json'), JSON.stringify({ tarih: SIMDI, kaynaklar: aynalar }, null, 1)); } catch (e) { /* */ }
     if (!TEST && uygulananSayi > 0) {
         dbYaz(db);

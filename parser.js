@@ -35,6 +35,50 @@
         const ekRegex = /^EK\s*(?:[-:–—]|\s+)\s*([0-9]+[a-zA-Z]?|[IVX]+)(?![’'‘])(.*)/i; // "EK-1’deki örneğine…" gibi gövde cümleleri ek başlığı sayılmaz
         const ekAltMaddeRegex = /^(\d+[\.\d]*)\s*(.*)/; 
 
+        // "Geçici Madde 1", "Ek Madde 2": numarası ana maddelerle karışmasın diye "Geçici 1" / "Ek 2" olarak tutulur
+        const ozelMaddeRegex = /^(GE[ÇC][İIiı]C[İIiı]|EK)\s+MADDE\s*(\d+)\s*[-:–—]*\s*(.*)/i;
+
+        // Madde başlıkları ("Kapsam", "Tanımlar") ve bölüm başlıkları kaynakta MADDE satırının ÜSTÜNDE durur.
+        // Bunlar önceki maddenin metnine eklenmesin; ait oldukları maddeye (ust_baslik / bolum_baslik) yazılsın.
+        const ustBaslik = {}, bolumBaslik = {}, atlanacak = new Set();
+        const yapisal = l => maddeRegex.test(l) || ozelMaddeRegex.test(l) || fikraRegex.test(l) || ekRegex.test(l) || (m => m && m[1].length <= 2)(l.match(bentRegex));
+        const dipnotsuz = l => l.replace(/(?:\s*(?:\[\d+\]|\(\d+\)|\((?:Değişik|Ek|Mülga)[^()]*\)))+\s*$/i, '').trim();
+        const baslikOlur = l => { const t = dipnotsuz(l); return t.length > 1 && t.length <= 220 && !/[.;:,]$/.test(t) && !yapisal(l) && !/^[\d_*\-–•]/.test(t) && /\p{L}{2}/u.test(t); };
+        const bolumMu = l => /^(?:[\p{L}\s]{2,40}\s)?(?:BÖLÜM|KISIM)\s*$/iu.test(dipnotsuz(l));
+        (function basliklariBul() {
+            const dolu = [];
+            for (let i = 0; i < lines.length; i++) {
+                const l = lines[i].trim(); if (!l) continue;
+                if (ekRegex.test(l)) break;                              // ekler ana madde düzeninde değildir
+                if ((maddeRegex.test(l) || ozelMaddeRegex.test(l)) && dolu.length) {
+                    let k = dolu.length - 1; const al = [];
+                    if (baslikOlur(lines[dolu[k]])) {
+                        al.unshift(dolu[k--]);
+                        while (al.length < 4 && k >= 0 && /^\p{Ll}/u.test(lines[al[0]].trim()) && baslikOlur(lines[dolu[k]])) al.unshift(dolu[k--]); // iki satıra bölünmüş başlık
+                        const ilk = lines[al[0]].trim();
+                        if (/^\p{Ll}/u.test(ilk) || bolumMu(ilk)) { if (!bolumMu(ilk)) al.length = 0; }
+                    }
+                    if (al.length) {
+                        const metin = al.map(n => lines[n].trim()).join(' ');
+                        if (!bolumMu(metin)) ustBaslik[i] = metin; else bolumBaslik[i] = metin;
+                        al.forEach(n => atlanacak.add(n));
+                        for (let g = 0, ara = []; g < 8 && ara.length < 4 && k >= 0; g++, k--) {
+                            const x = lines[dolu[k]].trim();
+                            if (bolumMu(x)) {   // "ÜÇÜNCÜ KISIM … BİRİNCİ BÖLÜM …" art arda gelebilir
+                                const parca = x + (ara.length ? ' – ' + ara.map(n => lines[n].trim()).join(' ') : '');
+                                bolumBaslik[i] = bolumBaslik[i] ? parca + ' · ' + bolumBaslik[i] : parca;
+                                atlanacak.add(dolu[k]); ara.forEach(n => atlanacak.add(n)); ara = []; continue;
+                            }
+                            if (!baslikOlur(x)) break;
+                            ara.unshift(dolu[k]);
+                        }
+                    }
+                }
+                dolu.push(i);
+            }
+        })();
+        const basliklariYaz = (madde, i) => { if (ustBaslik[i]) madde.ust_baslik = ustBaslik[i].replace(/\s*\[\d+\]\s*$/, ''); if (bolumBaslik[i]) madde.bolum_baslik = bolumBaslik[i]; };
+
         function checkAtif(textToCheck) {
             if (!isInEk && currentMadde) {
                 let safeLine = textToCheck.replace(/\(Ek\s*:[^)]+\)/gi, ''); 
@@ -59,7 +103,7 @@
 
         for (let i = 0; i < lines.length; i++) {
             let line = lines[i].trim();
-            if (!line) continue;
+            if (!line || atlanacak.has(i)) continue;
 
             let ekMatch = line.match(ekRegex);
             if (ekMatch) { 
@@ -86,10 +130,19 @@
             }
 
             let maddeMatch = line.match(maddeRegex);
+            if (!maddeMatch && !isInEk) {
+                const oz = line.match(ozelMaddeRegex);
+                if (oz) maddeMatch = [oz[0], (/^EK/i.test(oz[1]) ? 'Ek ' : 'Geçici ') + oz[2], oz[3]];
+            }
+            if (maddeMatch && !isInEk) {   // "MADDE 25/A – …" ayrı bir maddedir; numarası 25 sayılmasın
+                const harf = maddeMatch[2].match(/^\/\s*([A-ZÇĞİÖŞÜ])(?![\p{L}\d])\s*[-:–—]*\s*(.*)/u);
+                if (harf) maddeMatch = [maddeMatch[0], maddeMatch[1] + '/' + harf[1], harf[2]];
+            }
             if (maddeMatch) { 
                 let baslikMetni = maddeMatch[2] ? maddeMatch[2].trim() : "";
                 baslikMetni = baslikMetni.replace(/^[\s\-–—:]+/g, '').trim(); 
                 let yeniMadde = { madde_no: maddeMatch[1], baslik: baslikMetni, fikralar: [], bentler: [], metin: "" }; 
+                basliklariYaz(yeniMadde, i);
                 if (isInEk && currentEk) currentEk.maddeler.push(yeniMadde); else result.maddeler.push(yeniMadde); 
                 currentMadde = yeniMadde; currentFikra = null; 
                 let gizliFikraMatch = baslikMetni.match(/^\((\d+)\)\s*(.*)/);
@@ -352,6 +405,8 @@
     function duzMetin(reg) {
         const out = [reg.mevzuat_adi || ''];
         const maddeSatirlari = (m, onek) => {
+            if (m.bolum_baslik) out.push(m.bolum_baslik);
+            if (m.ust_baslik) out.push(m.ust_baslik);
             out.push(`${onek}MADDE ${m.madde_no} – ${[m.baslik, m.metin].filter(Boolean).join(' ')}`.trim());
             (m.fikralar || []).forEach(f => {
                 if (f.metin) out.push(`(${f.fikra_no}) ${f.metin}`);
@@ -460,7 +515,8 @@
         return out.join(' ');
     }
     function maddeSirala(a, b) {
-        const pa = String(a.madde_no).split('.').map(Number), pb = String(b.madde_no).split('.').map(Number);
+        const anahtar = x => { const o = String(x).match(/^(Geçici|Ek)\s+(\d+)/); return o ? [(o[1] === 'Ek' ? 500000 : 900000) + Number(o[2])] : String(x).split('.').map(t => { const h = t.match(/^(\d+)\/(.)/); return h ? Number(h[1]) + h[2].charCodeAt(0) / 1000 : Number(t); }); };
+        const pa = anahtar(a.madde_no), pb = anahtar(b.madde_no);
         for (let i = 0; i < Math.max(pa.length, pb.length); i++) { const d = (pa[i] || 0) - (pb[i] || 0); if (d) return d; }
         return 0;
     }
