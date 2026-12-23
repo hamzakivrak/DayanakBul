@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-23T15:46:43.079Z",
+ "guncelleme": "2026-12-23T15:47:24.697Z",
  "kayitlar": [
   {
    "t": [
@@ -1572,6 +1572,22 @@
    "ts": 1798040800397,
    "kw": "şev, takip",
    "id": "1vywrsd"
+  },
+  {
+   "t": [
+    "dokum",
+    "alani",
+    "kenar",
+    "set",
+    "olust",
+    "bolum",
+    "mevcu"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, Maden İşyerlerinde İş Sağlığı ve Güvenliği Yönetmeliği, Madde: 13(2) b, EK-2, Madde: 1.6)",
+   "m": "Maden İşyerlerinde İş Sağlığı ve Güvenliği Yönetmeliği",
+   "ts": 1798040842013,
+   "kw": "set, kenar",
+   "id": "14rtxex"
   }
  ]
 }
