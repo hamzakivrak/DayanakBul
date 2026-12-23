@@ -2,340 +2,193 @@
 <html lang="tr">
 <head>
     <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
-    <title>İSG Yapay Zeka Denetçi V32 (Güncelleme Merkezi & Periyodik Kontrol Tabloları)</title>
-    
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+    <title>DayanakBul – İSG Yapay Zeka Denetçi</title>
     <link rel="manifest" href="./manifest.json">
-    <meta name="theme-color" content="#4f46e5">
+    <meta name="theme-color" content="#1d4f91">
     <meta name="apple-mobile-web-app-capable" content="yes">
-    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
-    <meta name="apple-mobile-web-app-title" content="İSG Denetçi">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="apple-mobile-web-app-title" content="DayanakBul">
     <link rel="apple-touch-icon" href="icon.png">
-
-    <link href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600;700;800&display=swap" rel="stylesheet">
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.10.1/jszip.min.js"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/FileSaver.js/2.0.5/FileSaver.min.js"></script>
+    <script>try{document.documentElement.setAttribute('data-theme',localStorage.getItem('isg_theme')||'light');}catch(e){}</script>
+    <link rel="stylesheet" href="./simge.css">
+    <link rel="stylesheet" href="./stil.css">
+    <script src="./lib/jszip.min.js"></script>
+    <script src="./lib/FileSaver.min.js"></script>
     <script src="./parser.js"></script>
-    <style>
-        /* TEMA DEĞİŞKENLERİ */
-        :root {
-            --bg: #f8fafc; --card-bg: #ffffff; --primary: #4f46e5; --primary-hover: #4338ca;
-            --secondary: #0ea5e9; --secondary-hover: #0284c7; --text-main: #334155; --text-muted: #64748b;
-            --border: #cbd5e1; --success: #10b981; --success-hover: #059669; --danger: #ef4444;
-            --radius: 12px; --sidebar-bg: #ffffff; --header-bg: #ffffff;
-        }
-
-        /* KOYU TEMA */
-        [data-theme="dark"] {
-            --bg: #0f172a; --card-bg: #1e293b; --primary: #6366f1; --primary-hover: #4f46e5;
-            --secondary: #38bdf8; --secondary-hover: #0ea5e9; --text-main: #f8fafc; --text-muted: #94a3b8;
-            --border: #334155; --sidebar-bg: #1e293b; --header-bg: #1e293b;
-        }
-
-        /* OKYANUS TEMASI */
-        [data-theme="ocean"] {
-            --bg: #f0f9ff; --card-bg: #ffffff; --primary: #0284c7; --primary-hover: #0369a1;
-            --secondary: #0d9488; --secondary-hover: #0f766e; --text-main: #0f172a; --text-muted: #475569;
-            --border: #bae6fd; --sidebar-bg: #e0f2fe; --header-bg: #e0f2fe;
-        }
-
-        body { font-family: 'Nunito', sans-serif; background: var(--bg); color: var(--text-main); margin: 0; padding: 15px; line-height: 1.5; transition: background 0.3s, color 0.3s; }
-        .container { max-width: 950px; margin: 0 auto; display: flex; flex-direction: column; gap: 15px; }
-        
-        /* HEADER & HAMBURGER */
-        .header-bar { display: flex; justify-content: space-between; align-items: center; background: var(--header-bg); padding: 12px 20px; border-radius: var(--radius); box-shadow: 0 4px 15px rgba(0,0,0,0.05); border: 1px solid var(--border); }
-        .header-bar h1 { margin: 0; font-size: 1.2rem; color: var(--primary); font-weight: 800; display: flex; align-items: center; gap: 8px;}
-        .hamburger-btn { background: transparent; border: none; font-size: 1.8rem; cursor: pointer; color: var(--text-main); display: flex; align-items: center; padding: 0; transition: 0.2s;}
-        .hamburger-btn:hover { color: var(--primary); transform: scale(1.1); }
-
-        /* SIDEBAR (AYARLAR) */
-        .sidebar-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.5); backdrop-filter: blur(3px); z-index: 2000; }
-        .sidebar { position: fixed; top: 0; right: -350px; width: 320px; height: 100%; background: var(--sidebar-bg); box-shadow: -4px 0 15px rgba(0,0,0,0.1); z-index: 2001; transition: 0.3s ease-in-out; display: flex; flex-direction: column; overflow-y: auto; color: var(--text-main); }
-        .sidebar.open { right: 0; }
-        .sidebar-header { display: flex; justify-content: space-between; align-items: center; padding: 20px; border-bottom: 1px solid var(--border); font-size: 1.2rem; font-weight: 800; color: var(--primary); }
-        .sidebar-close { background: none; border: none; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); }
-        .sidebar-close:hover { color: var(--danger); }
-        .sidebar-content { padding: 20px; display: flex; flex-direction: column; gap: 20px; }
-        .ayar-bolum { background: var(--card-bg); border: 1px solid var(--border); border-radius: 10px; overflow: hidden; }
-        .ayar-bolum > summary { cursor: pointer; font-weight: 700; padding: 12px 14px; list-style: none; display: flex; align-items: center; gap: 8px; user-select: none; }
-        .ayar-bolum > summary::-webkit-details-marker { display: none; }
-        .ayar-bolum > summary::after { content: "▸"; margin-left: auto; color: var(--text-muted); transition: transform .2s; }
-        .ayar-bolum[open] > summary { border-bottom: 1px solid var(--border); background: rgba(79,70,229,0.06); }
-        .ayar-bolum[open] > summary::after { transform: rotate(90deg); }
-        .ayar-ic { padding: 12px 14px; display: flex; flex-direction: column; gap: 10px; }
-        .ayar-ic .status-badge { box-sizing: border-box; max-width: 100%; }
-        .ayar-ic > .setting-group, .ayar-ic .setting-group { box-shadow: none; }
-        .setting-group { background: var(--card-bg); padding: 15px; border-radius: 8px; border: 1px solid var(--border); }
-
-        /* TAB KONTROLLERİ */
-        .tabs-nav { display: flex; gap: 10px; margin-top: 10px; border-bottom: 2px solid var(--border); padding-bottom: 10px; overflow-x: auto;}
-        .tab-btn { background: transparent; border: none; color: var(--text-muted); font-weight: 700; font-size: 1rem; padding: 10px 20px; cursor: pointer; border-radius: 8px; transition: 0.3s; white-space: nowrap; }
-        .tab-btn:hover { background: rgba(79, 70, 229, 0.1); color: var(--primary); }
-        .tab-btn.active { background: var(--primary); color: white; box-shadow: 0 4px 10px rgba(79, 70, 229, 0.3); }
-        .tab-content { display: none; animation: fadeIn 0.3s ease-in-out; }
-        .tab-content.active { display: block; }
-
-        .card { background: var(--card-bg); padding: 20px; border-radius: var(--radius); box-shadow: 0 4px 15px rgba(0,0,0,0.03); border: 1px solid var(--border); color: var(--text-main); transition: background 0.3s, color 0.3s;}
-        h2 { margin-top: 0; font-size: 1.1rem; border-bottom: 2px solid var(--border); padding-bottom: 8px; display: flex; align-items: center; gap: 8px; color: var(--text-main);}
-        label { display: block; font-weight: 700; margin-bottom: 6px; font-size: 0.9rem; color: var(--text-muted);}
-        input[type="text"], input[type="password"], textarea, select { width: 100%; padding: 10px; border: 2px solid var(--border); border-radius: 8px; box-sizing: border-box; font-family: inherit; margin-bottom: 10px; transition: 0.2s; outline: none; background: var(--card-bg); color: var(--text-main);}
-        input[type="text"]:focus, input[type="password"]:focus, textarea:focus, select:focus { border-color: var(--primary); }
-        textarea { resize: vertical; min-height: 100px; }
-        
-        .btn { color: white; border: none; padding: 10px 18px; border-radius: 8px; font-weight: 700; cursor: pointer; transition: 0.2s; display: inline-flex; align-items: center; justify-content: center; gap: 6px; font-size: 0.9rem; }
-        .btn:active { transform: translateY(2px); }
-        .btn-sm { padding: 8px 12px; font-size: 0.85rem; }
-        .btn-primary { background: var(--primary); } .btn-primary:hover { background: var(--primary-hover); }
-        .btn-secondary { background: var(--secondary); } .btn-secondary:hover { background: var(--secondary-hover); }
-        .btn-success { background: var(--success); } .btn-success:hover { background: var(--success-hover); }
-        .btn-danger { background: var(--danger); } .btn-danger:hover { background: #dc2626; }
-        .btn:disabled { background: #cbd5e1; cursor: not-allowed; transform: none; color: #64748b;}
-
-        .independent-search-card { background: rgba(79, 70, 229, 0.05); border-color: var(--primary); display: flex; justify-content: space-between; align-items: center; cursor: pointer; transition: 0.2s; padding: 25px !important; border-width: 2px;}
-        .independent-search-card:hover { transform: translateY(-2px); box-shadow: 0 6px 15px rgba(79, 70, 229, 0.2); }
-        .independent-search-card h3 { margin: 0; font-size: 1.2rem; color: var(--primary); font-weight: 800; }
-        .independent-search-card p { margin: 5px 0 0 0; font-size: 0.9rem; color: var(--text-muted); }
-
-        .modal-overlay { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(2px); z-index: 1000; justify-content: center; align-items: center; }
-        .modal-content { background: var(--card-bg); color: var(--text-main); padding: 25px; border-radius: var(--radius); width: 90%; max-width: 600px; position: relative; max-height: 90vh; display: flex; flex-direction: column; border: 1px solid var(--border);}
-        .close-modal { position: absolute; top: 15px; right: 20px; font-size: 1.5rem; cursor: pointer; color: var(--text-muted); line-height: 1; z-index: 10;}
-        .close-modal:hover { color: var(--danger); }
-        
-        #debugLog { background: #0f172a; color: #38bdf8; padding: 15px; border-radius: 8px; font-family: monospace; font-size: 0.8rem; flex: 1; overflow-y: auto; white-space: pre-wrap; margin-top: 10px; min-height: 250px;}
-        .log-error { color: #f87171; } .log-success { color: #4ade80; } .log-warn { color: #facc15; }
-        .upload-area { border: 2px dashed var(--primary); padding: 30px 20px; border-radius: 10px; margin: 15px 0; cursor: pointer; text-align: center; background: rgba(79,70,229,0.05); }
-        .upload-area:hover { background: rgba(79,70,229,0.1); }
-
-        .status-badge { display: inline-flex; margin-top: 5px; font-size: 0.8rem; padding: 4px 10px; border-radius: 15px; font-weight: 700; align-items: center; gap: 4px;}
-        .status-badge.success { background: rgba(16,185,129,0.1); color: var(--success); border: 1px solid var(--success); }
-        .status-badge.error { background: rgba(239,68,68,0.1); color: var(--danger); border: 1px solid var(--danger); }
-
-        .slider-nav { display: flex; justify-content: space-between; align-items: center; background: var(--bg); padding: 10px 15px; border-radius: 10px; border: 1px solid var(--border); margin-bottom: 15px; }
-        .slider-info { font-weight: 800; color: var(--primary); font-size: 1rem; }
-        .violation-slide { display: none; animation: fadeIn 0.2s ease-in-out; }
-        .violation-slide.active { display: block; }
-        @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
-        .violation-header { font-weight: 800; font-size: 1rem; margin-bottom: 15px; color: var(--text-main); background: rgba(79,70,229,0.05); padding: 12px; border-radius: 8px; border-left: 4px solid var(--primary); }
-        
-        .mevzuat-search { margin-bottom: 8px !important; padding: 8px !important; font-size:0.85rem;}
-        .mevzuat-checkbox-list { height: 110px; border: 1px solid var(--border); border-radius: 8px; overflow-y: auto; background: var(--bg); padding: 5px; }
-        .mev-check-item { display: flex; align-items: center; gap: 8px; padding: 6px 8px; border-radius: 6px; cursor: pointer; font-size: 0.85rem; font-weight: 600; color: var(--text-main);}
-        .mev-check-item:hover { background: rgba(79,70,229,0.1); }
-        .selected-badges { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; margin-bottom: 10px; min-height: 24px; }
-        .badge { background: rgba(3,105,161,0.1); color: var(--secondary); padding: 4px 10px; border-radius: 15px; font-size: 0.75rem; font-weight: 700; display: inline-flex; align-items: center; gap: 4px; border: 1px solid var(--secondary);}
-        .badge-remove { cursor: pointer; color: var(--danger); font-weight: 900; }
-
-        .tools-toolbar { display: flex; gap: 15px; background: var(--bg); padding: 12px 15px; border-radius: 10px; border: 1px solid var(--border); align-items: center; flex-wrap: wrap;}
-        .tool-section { display: flex; flex-direction: column; gap: 6px; flex: 1; min-width: 200px;}
-        .tool-header { font-size: 0.8rem; font-weight: 800; color: var(--text-muted); text-transform: uppercase; }
-        .tool-hint { font-size: 0.7rem; color: var(--text-muted); margin-top: -4px;}
-        .input-group { display: flex; gap: 8px; }
-        .input-group input { margin-bottom: 0; padding: 8px; font-size: 0.85rem; }
-        .divider { width: 1px; background: var(--border); height: 40px; margin: 0 5px; }
-
-        .options-container { display: none; margin-top: 15px; }
-        .option-card { margin-bottom: 10px; position: relative; }
-        .option-card input[type="radio"] { display: none; }
-        .option-card label { display: block; padding: 15px 15px 45px 15px; background: var(--card-bg); border: 2px solid var(--border); border-radius: 10px; cursor: pointer; transition: all 0.2s; color: var(--text-main); }
-        .option-card label:hover { border-color: var(--secondary); background: rgba(14,165,233,0.05); }
-        .option-card input[type="radio"]:checked + label { border-color: var(--success); background: rgba(16,185,129,0.05); box-shadow: 0 0 0 3px rgba(16, 185, 129, 0.1); }
-        .option-title { font-weight: 800; color: var(--success); margin-bottom: 5px; font-size: 0.95rem; display: flex; justify-content: space-between; }
-        .dbl-click-hint { font-size: 0.7rem; color: var(--text-muted); background: var(--border); padding: 2px 6px; border-radius: 8px; }
-        .option-text { font-size: 0.9rem; margin-bottom: 8px; font-weight: 600; }
-        .option-citation { font-size: 0.8rem; color: var(--primary); font-style: italic; font-weight: 800; }
-        
-        .tfidf-score { font-size: 0.7rem; color: var(--text-muted); font-weight: 400; background: var(--bg); padding: 2px 5px; border-radius: 5px;}
-        .ai-details { background: rgba(79,70,229,0.05); padding:8px 12px; border-radius:8px; margin-bottom:10px; border:1px solid var(--primary); font-size: 0.85rem; color: var(--text-main);}
-        .ai-details summary { cursor: pointer; color: var(--primary); outline: none; display: flex; align-items: center;}
-        .loading { color: var(--primary); font-weight: 800; display: none; margin-top: 10px; align-items: center; justify-content: center; font-size: 0.95rem; background: rgba(79,70,229,0.05); padding: 10px; border-radius: 8px;}
-        
-        .flex-row { display: flex; gap: 15px; align-items: flex-start; flex-wrap: wrap;} .flex-col { flex: 1; min-width: 250px;}
-        
-        #finalReportCard { border-top: 5px solid var(--success); }
-        .final-report-content { background: var(--card-bg); color: var(--text-main); padding: 25px; border-radius: 8px; font-family: 'Times New Roman', Times, serif; font-size: 1rem; min-height: 120px; border: 1px solid var(--border); }
-        .report-item { margin-bottom: 20px; padding-bottom: 15px; border-bottom: 1px dashed var(--border); position: relative; padding-right: 30px;}
-        
-        /* Yenilenmiş Word Uyumu ve Düzenlenebilir Alanlar */
-        .report-item p { margin: 0 0 8px 0; }
-        .editable-field { padding: 4px; border-radius: 4px; outline: none; border-bottom: 1px dashed transparent; transition: background 0.2s, border 0.2s; min-height: 1.5em; }
-        .editable-field:hover { background: rgba(79,70,229,0.02); border-bottom: 1px dashed var(--border); cursor: text; }
-        /* Dayanak metni kutusu: dışarıdan ne yapıştırılırsa yapıştırılsın her zaman italik ve ortak yazı tipinde kalır */
-        .hukum-box, .hukum-box * { font-style: italic !important; font-weight: normal !important; font-family: inherit !important; font-size: inherit !important; color: inherit !important; background: transparent !important; text-decoration: none !important; }
-        .editable-field:focus { background: rgba(79,70,229,0.05); border-bottom: 1px dashed var(--primary); }
-
-        .btn-remove-item { position: absolute; top: 0; right: 0; background: rgba(239,68,68,0.1); color: var(--danger); border: none; border-radius: 50%; width: 26px; height: 26px; cursor: pointer; font-weight: bold; display: flex; align-items: center; justify-content: center; transition: 0.2s;}
-        .btn-remove-item:hover { background: var(--danger); color: white; transform: scale(1.1);}
-
-        /* ZIP ARAMA CSS */
-        .zip-search-wrapper { flex: 1; overflow-y: auto; padding-right: 5px; }
-        .zip-info-card { background-color: rgba(79,70,229,0.05); padding: 12px; border-radius: 8px; margin-bottom: 15px; font-size: 0.85rem; color: var(--text-main); border-left: 4px solid var(--primary); }
-        .zip-search-box { display: flex; gap: 10px; margin-bottom: 15px; }
-        .zip-alert { padding: 12px; border-radius: 8px; margin-bottom: 15px; font-weight: 600; font-size: 0.9rem;}
-        .zip-alert-info { background-color: rgba(3,105,161,0.1); color: var(--secondary); border: 1px solid var(--secondary);}
-        .zip-alert-warning { background-color: rgba(202,138,4,0.1); color: #a16207; border: 1px solid #a16207;}
-        .zip-alert-danger { background-color: rgba(239,68,68,0.1); color: var(--danger); border: 1px solid var(--danger);}
-        .zip-table-responsive { overflow-x: auto; border-radius: 8px; box-shadow: 0 0 0 1px var(--border); }
-        .zip-search-wrapper table { width: 100%; border-collapse: collapse; background: var(--card-bg); white-space: nowrap; font-size: 0.85rem;}
-        .zip-search-wrapper th, .zip-search-wrapper td { padding: 10px 12px; text-align: left; border-bottom: 1px solid var(--border); }
-        .zip-search-wrapper th { background-color: var(--bg); font-weight: 700; color: var(--text-main); position: sticky; top: 0; z-index: 1;}
-        .zip-search-wrapper td.snippet-cell { white-space: normal; min-width: 250px; }
-        .zip-search-wrapper tr.match-row { cursor: pointer; transition: 0.15s; }
-        .zip-search-wrapper tr.match-row:hover { background-color: rgba(79,70,229,0.05); }
-        .zip-search-wrapper mark { background-color: rgba(250,204,21,0.3); padding: 0 4px; border-radius: 4px; font-weight: 600; color: inherit;}
-        
-        #zipDetailPanel { z-index: 1100; max-height: 85vh; display: flex; flex-direction: column; padding: 0;}
-        .zip-modal-header { padding: 15px 20px; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center; background: var(--bg); border-radius: 12px 12px 0 0; }
-        .zip-modal-header h2 { margin: 0; font-size: 1.1rem; border: none; color: var(--primary); }
-        #zipDetailContent { padding: 20px; overflow-y: auto; font-size: 0.9rem; line-height: 1.8; color: var(--text-main); }
-        .zip-target-line { background-color: rgba(79,70,229,0.05); border-left: 4px solid var(--primary); padding: 10px 15px; margin: 15px 0; border-radius: 0 6px 6px 0; font-weight: 700; color: var(--primary); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
-
-        #installAppBtn { display: none; background-color: var(--success); color: white; border: none; padding: 8px 15px; border-radius: 20px; font-weight: 800; font-size: 0.85rem; cursor: pointer; box-shadow: 0 4px 6px rgba(16, 185, 129, 0.2); transition: 0.2s; margin-right: 10px;}
-        #installAppBtn:hover { transform: scale(1.05); background-color: var(--success-hover); }
-        
-        .opt-header-bar { font-weight: 800; color: var(--primary); background: rgba(79,70,229,0.1); padding: 10px 15px; border-radius: 8px; margin-bottom: 10px; font-size: 0.95rem; border-left: 4px solid var(--primary); }
-
-        /* MANUEL EŞLEŞTİRME MODAL CSS */
-        .mapping-container { display: flex; gap: 15px; flex: 1; overflow: hidden; margin-top: 10px; flex-wrap: wrap; }
-        .mapping-pane { flex: 1; min-width: 250px; border: 1px solid var(--border); border-radius: 8px; display: flex; flex-direction: column; background: var(--bg); max-height: 55vh;}
-        .mapping-pane-header { padding: 10px; font-weight: bold; border-bottom: 1px solid var(--border); display: flex; justify-content: space-between; align-items: center;}
-        .mapping-list { flex: 1; overflow-y: auto; padding: 10px; display: flex; flex-direction: column; gap: 8px; }
-        
-        .map-viol-item { padding: 10px; background: var(--card-bg); border: 2px solid transparent; border-radius: 6px; cursor: pointer; font-size: 0.85rem; color: var(--text-main); transition: 0.2s; box-shadow: 0 1px 3px rgba(0,0,0,0.05); user-select: none; -webkit-user-select: none;}
-        .map-viol-item:hover { background: rgba(79,70,229,0.05); }
-        .map-viol-item.active { border-color: var(--primary); background: rgba(79,70,229,0.05); }
-        
-        .map-mev-item { display: flex; align-items: center; gap: 8px; padding: 8px; font-size: 0.85rem; cursor: pointer; border-radius: 4px; color: var(--text-main); transition: 0.1s;}
-        .map-mev-item:hover { background: rgba(14,165,233,0.1); }
-        .map-badge-count { background: var(--success); color: white; border-radius: 12px; padding: 2px 8px; font-size: 0.75rem; font-weight: 800; margin-left: auto; }
-        
-        .usage-stats { font-size: 0.7rem; color: var(--text-muted); margin-top: 5px; margin-bottom: 10px; background: rgba(0,0,0,0.03); padding: 4px 8px; border-radius: 6px; display: flex; justify-content: space-between; align-items: center;}
-        .usage-stats button { background: none; border: 1px solid var(--border); border-radius: 4px; font-size: 0.65rem; cursor: pointer; color: var(--text-muted); padding: 2px 6px;}
-        .usage-stats button:hover { background: var(--danger); color: white; border-color: var(--danger); }
-    
-    /* --- Kullanılabilirlik cilası --- */
-    html { scroll-behavior: smooth; }
-    :focus-visible { outline: 2px solid var(--primary); outline-offset: 2px; }
-    button, .btn { transition: transform .12s, box-shadow .2s, background-color .2s, opacity .2s; }
-    .btn:hover:not(:disabled) { transform: translateY(-1px); box-shadow: 0 4px 10px rgba(0,0,0,.12); }
-    .btn:active:not(:disabled) { transform: translateY(0); }
-    button:disabled, .btn:disabled { opacity: .55; cursor: not-allowed; }
-    @media (prefers-reduced-motion: reduce) { * { transition: none !important; animation: none !important; scroll-behavior: auto !important; } }
-</style>
 </head>
 <body>
 
-<div class="container">
-    <div class="header-bar">
-        <div style="display: flex; align-items: center;">
-            <button id="viewportToggleBtn" class="hamburger-btn" onclick="toggleViewport()" style="margin-right: 10px; font-size: 1.5rem;" title="Masaüstü Görünüme Geç">🖥️</button>
-            <h1>✨ İSG Yapay Zeka Denetçi</h1>
-        </div>
-        <div style="display: flex; align-items: center;">
-            <button id="installAppBtn">📲 Yükle</button>
-            <button class="hamburger-btn" onclick="toggleSidebar()">☰</button>
+<header class="ust-cubuk">
+    <div class="ust-ic">
+        <a class="marka" href="#" onclick="event.preventDefault();switchTab('tab1')" aria-label="Ana sayfa">
+            <span class="marka-im"><i class="ik ik-terazi"></i></span>
+            <span class="marka-ad">DayanakBul<small>İSG Yapay Zeka Denetçi</small></span>
+        </a>
+        <nav class="tabs-nav" aria-label="Ana menü">
+            <button class="tab-btn active" onclick="switchTab('tab1')"><i class="ik ik-kitap"></i><span>Mevzuat</span></button>
+            <button class="tab-btn" onclick="switchTab('tab2')"><i class="ik ik-terazi"></i><span>Eşleştirme</span></button>
+            <button class="tab-btn" onclick="switchTab('tab3')"><i class="ik ik-belge"></i><span>Rapor</span><b class="sayac" id="raporSayac" hidden></b></button>
+            <button class="tab-ek" onclick="toggleSidebar()"><i class="ik ik-ayar"></i><span>Ayarlar</span></button>
+        </nav>
+        <div class="ust-sag">
+            <button id="guncellikCip" class="cip" onclick="gmAc()" hidden></button>
+            <button id="installAppBtn" class="btn btn-secondary btn-sm"><i class="ik ik-indir"></i> Uygulamayı yükle</button>
+            <button class="simge-btn masa" onclick="toggleSidebar()" aria-label="Ayarlar" title="Ayarlar"><i class="ik ik-ayar"></i></button>
         </div>
     </div>
+</header>
 
-    <div class="tabs-nav">
-        <button class="tab-btn active" onclick="switchTab('tab1')">🔍 Mevzuat Arama</button>
-        <button class="tab-btn" onclick="switchTab('tab2')">⚖️ Eşleştirme Sistemi</button>
-        <button class="tab-btn" onclick="switchTab('tab3')">📄 Nihai Rapor</button>
-    </div>
-
+<main class="container">
     <div id="tab1" class="tab-content active">
-        <div class="card" style="margin-bottom:14px;">
-            <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;"><span style="font-size:1.6rem;">🌐</span><div><h3 style="margin:0;">Mevzuat Okuyucu / mevzuat.gov.tr</h3><small style="color:var(--text-muted);">Kelimeleri virgülle ayırın; noktalı virgülden sonra mevzuat adı yazın. Örn: <i>yangın, söndürücü ; iş ekipmanları</i></small></div></div>
-            <div style="display:flex;flex-wrap:wrap;gap:8px;">
-                <input id="okDisAra" type="search" placeholder="kelime1, kelime2 ; mevzuat adı" style="flex:1;min-width:220px;padding:9px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text-main);" onkeydown="if(event.key==='Enter'){event.preventDefault();mevzuatOkuyucuAra(this.value,false);}">
-                <button class="btn btn-primary" onclick="mevzuatOkuyucuAra(document.getElementById('okDisAra').value,false)">📖 Okuyucuda ara</button>
-                <button class="btn btn-sm" style="background:#0f766e;color:#fff;" onclick="mevzuatOkuyucuAra(document.getElementById('okDisAra').value,true)" title="; sonrasındaki mevzuatın resmî sayfasını açılır pencerede açar">🌐 mevzuat.gov.tr'de aç</button>
-            </div>
+        <section class="arama-kart">
+            <h1>Mevzuatta ara</h1>
+            <form class="arama-satir" onsubmit="event.preventDefault();anaArama(false)">
+                <label class="arama-kutu"><i class="ik ik-ara"></i><input id="okDisAra" type="search" placeholder="Örn. yangın, söndürücü ; iş ekipmanları" aria-label="Mevzuatta ara" autocomplete="off"></label>
+                <button class="btn btn-primary" type="submit">Ara</button>
+                <button class="btn btn-secondary" type="button" onclick="anaArama(true)" title="Noktalı virgülden sonra yazdığınız mevzuatın resmî sayfasını açar"><i class="ik ik-dis"></i> Resmî sayfa</button>
+            </form>
+            <p class="ipucu">Kelimeleri virgülle ayırın. Belirli bir mevzuatta aramak için noktalı virgülden sonra adını yazın.</p>
+            <div id="sonAramalar" class="cipler"></div>
+        </section>
+        <div class="ana-izgara">
+            <section class="card" id="devamKart"></section>
+            <section class="card">
+                <div class="kart-bas"><h2>Kayıtlı raporlar</h2><button class="btn-yazi" onclick="raporlarAc()">Tümü</button></div>
+                <div id="anaRaporlar"></div>
+            </section>
+            <section class="card">
+                <div class="kart-bas"><h2>Yer imleri</h2></div>
+                <div id="anaYerimleri"></div>
+            </section>
+            <section class="card">
+                <div class="kart-bas"><h2>Mevzuatın güncelliği</h2><button class="btn-yazi" onclick="gmBekleyenAc()">Kontrol et</button></div>
+                <div id="anaGuncellik"></div>
+            </section>
         </div>
     </div>
 
     <div id="tab2" class="tab-content">
-        <div class="card">
-            <h2>📝 İhlalleri Yapıştır</h2>
-            <div style="background: rgba(14,165,233,0.1); border-left: 4px solid var(--secondary); padding: 10px 15px; border-radius: 8px; margin-bottom: 15px; font-size: 0.85rem; color: var(--text-main);">
-                <b>💡 İpucu:</b> İhlallerinizi sadece metin olarak alt alta yapıştırın. İhlalleri ayırdıktan sonra açılacak <b>Mevzuat Etiketleme Ekranında</b> her ihlalin altında yer alan kutucuklardan hızlıca <b>Mevzuat Adı</b> ve <b>Kilit Kelime</b> ataması yapabilirsiniz.
-            </div>
-            <textarea id="violationsInput" placeholder="Her satıra numaralı olarak yazın...&#10;1. Acil çıkış kapıları dışarı açılır vaziyette değildir."></textarea>
-            <button id="splitBtn" class="btn btn-primary" style="width: 100%;" disabled>🚀 İhlalleri Ayır ve Ön Eşleştirmeyi Başlat</button>
-        </div>
+        <ol class="adimlar" id="adimlar">
+            <li><button onclick="adimGit(1)"><b>1</b><span>İhlaller</span></button></li>
+            <li><button onclick="adimGit(2)"><b>2</b><span>Mevzuat seçimi</span></button></li>
+            <li><button onclick="adimGit(3)"><b>3</b><span>Eşleştirme</span></button></li>
+            <li><button onclick="switchTab('tab3')"><b>4</b><span>Rapor</span></button></li>
+        </ol>
 
-        <div id="workArea" style="display: none; margin-top: 15px;">
-            <div style="display:flex;flex-wrap:wrap;gap:14px;align-items:center;margin-bottom:8px;font-size:.9rem"><strong>Eşleştirme kaynağı:</strong><label style="cursor:pointer"><input type="radio" name="matchSource" value="ipc" checked> 📘 İPC Rehberi (resmî tablo)</label><label style="cursor:pointer"><input type="radio" name="matchSource" value="mevzuat"> 📚 Mevzuat Veritabanı</label></div>
-            <label style="display:flex;align-items:center;gap:8px;margin-bottom:8px;font-size:.9rem;cursor:pointer"><input type="checkbox" id="chkStrictLabels" checked> Sadece benim etiketlediğim mevzuatlar içinde ara <small style="opacity:.7">(kapalıysa İPC tablosu etiket dışından da öneri ekleyebilir)</small></label>
-            <button id="btnBulkAI" class="btn btn-success" style="width: 100%; margin-bottom: 15px; padding: 15px; font-size: 1.1rem; box-shadow: 0 4px 15px rgba(16, 185, 129, 0.3);" onclick="runBulkAISearch()">⚡ Tüm İhlalleri Tek Tıkla Otomatik Eşleştir (Toplu AI & Sıralama)</button>
-            <button id="btnBulkCascade" class="btn btn-secondary" style="width: 100%; margin-bottom: 15px; padding: 12px; font-size: 1rem;" onclick="runBulkCascadeSearch()" title="Yapay zeka kullanmaz; her ihlal için yazdığınız anahtar kelimelerle şelale aramasını çalıştırır">✍️ Tüm İhlalleri Şelale (Anahtar Kelime) ile Eşleştir — AI'sız</button>
+        <section class="card adim" id="adim1">
+            <h2>İhlalleri yapıştırın</h2>
+            <p class="ipucu">Her ihlal ayrı satırda olsun. Numara yazmanız gerekmez; numarasız metinler sırayla numaralanır.</p>
+            <textarea id="violationsInput" aria-label="İhlaller" placeholder="1. Acil çıkış kapıları dışarı açılır vaziyette değildir.&#10;2. Kompresörün periyodik kontrolü yaptırılmamıştır."></textarea>
+            <div class="alt-serit"><span id="ihlalSayisi" class="soluk"></span><button id="splitBtn" class="btn btn-primary" disabled>Devam et <i class="ik ik-ok"></i></button></div>
+        </section>
+
+        <section id="manualMappingModal" class="card adim" style="display:none;">
+            <div class="kart-bas"><div><h2>Her ihlal için mevzuat seçin</h2><p class="ipucu">Solda ihlali, sağda ilgili mevzuatı işaretleyin. Birden çok ihlal seçmek için Ctrl ile tıklayın (telefonda basılı tutun).</p></div>
+                <button class="btn btn-secondary" id="btnAutoMapAI" onclick="mevzuatOner()"><i class="ik ik-parilti"></i> Mevzuatı öner</button></div>
+            <div class="mapping-container">
+                <div class="mapping-pane">
+                    <div class="mapping-pane-header"><span>İhlaller</span>
+                        <span class="pane-eylem"><button class="btn-yazi" onclick="selectAllMappingViolations()">Tümünü seç</button><button class="btn-yazi" onclick="deselectAllMappingViolations()">Seçimi kaldır</button><button class="btn-yazi" onclick="applyAllManualFilters()" title="Kutulara yazdığınız mevzuat adlarını tüm ihlallere uygular">Yazılanları uygula</button></span></div>
+                    <div class="mapping-list" id="mappingViolationsList"></div>
+                </div>
+                <div class="mapping-pane">
+                    <div class="mapping-pane-header"><span>Mevzuat</span><span id="mappingStatusText" class="soluk"></span>
+                        <input type="search" id="mappingSearchInput" placeholder="Mevzuat adıyla süz" aria-label="Mevzuat adıyla süz" oninput="filterMappingMevzuat(this.value)"></div>
+                    <div class="mapping-list" id="mappingMevzuatList"></div>
+                </div>
+            </div>
+            <div class="alt-serit yapis"><span id="etiketDurumu" class="soluk"></span><button class="btn btn-secondary" onclick="adimGit(1)">Geri</button><button class="btn btn-primary" onclick="confirmManualMapping()">Devam et <i class="ik ik-ok"></i></button></div>
+        </section>
+
+        <section id="workArea" class="adim" style="display: none;">
             <div class="card">
-                <h2>🎯 İhlal Eşleştirme Paneli</h2>
+                <h2>İhlalleri mevzuatla eşleştirin</h2>
+                <div class="yontem" role="radiogroup" aria-label="Eşleştirme yöntemi">
+                    <label><input type="radio" name="yontem" value="ai"><span><b>Yapay zekâ ile</b><small>En isabetli sonuç. API key gerekir.</small></span></label>
+                    <label><input type="radio" name="yontem" value="kelime"><span><b>Yapay zekâsız</b><small>Kilit kelimeler ve İPC tablosuyla. İnternet kotası kullanmaz.</small></span></label>
+                </div>
+                <details class="secenekler"><summary>Seçenekler</summary>
+                    <div class="secenek-ic">
+                        <fieldset><legend>Aday kaynağı</legend>
+                            <label><input type="radio" name="matchSource" value="ipc" checked> İPC rehberi (Bakanlığın resmî tablosu)</label>
+                            <label><input type="radio" name="matchSource" value="mevzuat"> Yalnız mevzuat veritabanı</label>
+                        </fieldset>
+                        <label class="satir"><input type="checkbox" id="chkStrictLabels" checked> <span>Sadece etiketlediğim mevzuatlarda ara<small>Kapalıysa İPC tablosu başka mevzuattan da öneri ekleyebilir.</small></span></label>
+                    </div>
+                </details>
+                <button id="btnBulkAI" class="btn btn-primary btn-buyuk" onclick="topluEslestir()">Tüm ihlalleri eşleştir</button>
+            </div>
+            <details class="card tek-tek" id="tekTek">
+                <summary>Tek tek incele ve elle seç</summary>
                 <div class="slider-nav">
-                    <button class="btn btn-secondary btn-sm" id="btnPrev" onclick="changeSlide(-1)">❮ Önceki</button>
+                    <button class="btn btn-secondary btn-sm" id="btnPrev" onclick="changeSlide(-1)"><i class="ik ik-sol"></i> Önceki</button>
                     <div class="slider-info" id="slideInfo">İhlal 1 / 5</div>
-                    <button class="btn btn-secondary btn-sm" id="btnNext" onclick="changeSlide(1)">Sonraki ❯</button>
+                    <button class="btn btn-secondary btn-sm" id="btnNext" onclick="changeSlide(1)">Sonraki <i class="ik ik-sag"></i></button>
                 </div>
                 <div id="violationsSliderContainer"></div>
-            </div>
-        </div>
+            </details>
+        </section>
     </div>
 
     <div id="tab3" class="tab-content">
-        <div class="card" id="finalReportCard">
-            <h2>📄 Nihai İSG Denetim Raporu</h2>
-            <div style="background: rgba(16,185,129,0.1); border-left: 4px solid var(--success); padding: 10px 15px; border-radius: 8px; margin-bottom: 15px; font-size: 0.85rem; color: var(--text-main);">
-                <b>💡 İpucu:</b> Aşağıdaki raporda yer alan <b>İhlal</b>, <b>Hüküm (Eğik Yazı)</b> ve <b>Dayanak Maddesi</b> metinlerinin üzerine tıklayarak doğrudan düzenleme yapabilirsiniz. Arşivden kopyaladıklarınızı buraya yapıştırabilirsiniz. Tüm değişiklikleriniz otomatik olarak kaydedilir!
+        <div class="rapor-bas">
+            <div class="rapor-ad"><input type="text" id="raporAdi" placeholder="Adsız rapor" aria-label="Rapor adı" autocomplete="off" maxlength="120"><span id="kayitDurumu" class="soluk"></span></div>
+            <div class="rapor-eylem">
+                <button class="btn btn-secondary" onclick="copyFinalReport()"><i class="ik ik-kopya"></i> Kopyala</button>
+                <button class="btn btn-primary" onclick="downloadWordReport()"><i class="ik ik-word"></i> Word indir</button>
+                <button class="simge-btn" aria-label="Diğer işlemler" title="Diğer işlemler" onclick="raporMenu(this)"><i class="ik ik-uc"></i></button>
             </div>
-            <div id="finalReport" class="final-report-content">
-                <div style="color: var(--text-muted); font-style: italic; text-align: center; margin-top: 30px;">Henüz rapora ekleme yapılmadı...</div>
-            </div>
-            <div style="display: flex; gap: 10px; margin-top: 15px; flex-wrap: wrap;">
-                <button class="btn btn-danger" style="flex: 1;" onclick="clearReport()">🗑️ Temizle</button>
-                <button class="btn btn-success" style="flex: 2;" onclick="copyFinalReport()">📋 Panoya Kopyala</button>
-                <button class="btn btn-primary" style="flex: 2;" onclick="downloadWordReport()">📥 Word İndir</button>
+        </div>
+        <div class="rapor-duzen">
+            <aside class="rapor-liste" id="raporListe" aria-label="İhlal listesi"></aside>
+            <div id="finalReportCard">
+                <div id="finalReport" class="final-report-content"></div>
+                <p class="ipucu no-export">İhlal, hüküm ve dayanak metinlerine tıklayıp doğrudan düzeltebilirsiniz.</p>
             </div>
         </div>
     </div>
-</div>
+</main>
 
 <div class="sidebar-overlay" id="sidebarOverlay" onclick="toggleSidebar()"></div>
 <div class="sidebar" id="settingsSidebar">
     <div class="sidebar-header">
-        ⚙️ Ayarlar
+        <i class="ik ik-ayar"></i> Ayarlar
         <button class="sidebar-close" onclick="toggleSidebar()">&times;</button>
     </div>
     <div class="sidebar-content">
         <details class="ayar-bolum" data-bolum="Görünüm">
-            <summary>🎨 Görünüm</summary>
+            <summary><i class="ik ik-palet"></i> Görünüm</summary>
             <div class="ayar-ic">
-            <label>🎨 Görünüm Teması</label>
+            <label for="themeSelector">Tema</label>
             <select id="themeSelector" onchange="changeTheme(this.value)">
-                <option value="light">Varsayılan (Aydınlık)</option>
-                <option value="dark">Karanlık Mod (Dark)</option>
-                <option value="ocean">Okyanus (Mavi/Yeşil)</option>
+                <option value="light">Aydınlık</option>
+                <option value="dark">Karanlık</option>
+                <option value="ocean">Okyanus</option>
             </select>
+            <button id="viewportToggleBtn" class="btn btn-secondary btn-sm telefonda" onclick="toggleViewport()">Masaüstü görünümüne geç</button>
             </div>
         </details>
         <details class="ayar-bolum" data-bolum="Yapay Zeka ve API Key'ler">
-            <summary>🤖 Yapay Zeka ve API Key'ler</summary>
+            <summary><i class="ik ik-parilti"></i> Yapay Zeka ve API Key'ler</summary>
             <div class="ayar-ic">
-            <label>🤖 Öncelikli Yapay Zeka</label>
+            <label><i class="ik ik-parilti"></i> Öncelikli Yapay Zeka</label>
             <select id="primaryAISelector" onchange="changePrimaryAI(this.value)">
                 <option value="gemini" selected>Gemini 2.5 Flash (Önerilen)</option>
                 <option value="groq">Grok Llama (Yedek Sistem)</option>
             </select>
 
         <details class="setting-group" id="apiKeyDetails">
-            <summary id="apiKeySummary" style="cursor:pointer;font-weight:700;">🔑 API Key'ler (tıklayıp açın)</summary>
+            <summary id="apiKeySummary" style="cursor:pointer;font-weight:700;"><i class="ik ik-anahtar"></i> API Key'ler (tıklayıp açın)</summary>
             <div style="margin-top:10px;">
         <div class="setting-group">
-            <label>📥 API Key'leri .txt Dosyasından Yükle</label>
+            <label><i class="ik ik-indir"></i> API Key'leri .txt Dosyasından Yükle</label>
             <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:5px;">Dosyada her satıra bir key yazın (başlık satırları <b>grok:</b> / <b>gemini:</b> olabilir). Key'ler öneklerinden tanınır (gsk_ = Grok, AIza = Gemini) ve hemen aktif olur. Dosya cihazınızdan çıkmaz.</p>
             <input type="file" id="apiKeyFile" accept=".txt,text/plain" onchange="importApiKeysFromFile(this)">
         </div>
 
         <div class="setting-group">
-            <label>✨ Gemini 2.5 Flash API Key Ekle</label>
+            <label><i class="ik ik-parilti"></i> Gemini 2.5 Flash API Key Ekle</label>
             <div style="display:flex; gap:10px;">
                 <input type="password" id="geminiApiKeyInput" placeholder="AIza... (Gizli)" style="margin-bottom:0;">
                 <button class="btn btn-primary" onclick="addGeminiApiKey()">Ekle</button>
@@ -344,7 +197,7 @@
         </div>
 
         <div class="setting-group">
-            <label>🔑 Grok (Llama) API Key Ekle</label>
+            <label><i class="ik ik-anahtar"></i> Grok (Llama) API Key Ekle</label>
             <div style="display:flex; gap:10px;">
                 <input type="password" id="apiKeyInput" placeholder="gsk_... (Gizli)" style="margin-bottom:0;">
                 <button class="btn btn-primary" onclick="addApiKey()">Ekle</button>
@@ -357,24 +210,24 @@
             </div>
         </details>
         <details class="ayar-bolum" data-bolum="Eşleştirme ve Öğrenme">
-            <summary>🧠 Eşleştirme ve Öğrenme</summary>
+            <summary><i class="ik ik-beyin"></i> Eşleştirme ve Öğrenme</summary>
             <div class="ayar-ic">
-            <label>📎 Dayanakta "Alt Atıflar"</label>
+            <label><i class="ik ik-atac"></i> Dayanakta "Alt Atıflar"</label>
             <label style="font-weight:400;font-size:0.85rem;display:flex;gap:8px;align-items:flex-start;cursor:pointer;"><input type="checkbox" id="chkAltAtifGizle" onchange="setAltAtifGizle(this.checked)"> <span>Dayanak yazılırken "(Alt Atıflar: …)" bölümünü gösterme (varsayılan: gösterme).<br><small style="color:var(--text-muted)">Bir ek birden çok maddeye atıf alıyorsa, diğer maddeler bu etiketle yazılır.</small></span></label>
             <script>try{document.getElementById('chkAltAtifGizle').checked=localStorage.getItem('altAtifGizle')!=='0';}catch(e){}</script>
-            <div style="margin-top:10px;font-size:0.85rem;">🧠 Öğrenilen eşleştirme: <b id="ogrenmeSayi">0</b> <button type="button" class="btn btn-sm" style="padding:2px 8px;font-size:0.75rem;margin-left:6px;" onclick="ogrenmeSenkronDugme()">☁ GitHub ile senkronla</button><button type="button" class="btn btn-sm" style="padding:2px 8px;font-size:0.75rem;margin-left:6px;" onclick="ogrenmeTemizle()">Temizle</button><br><span id="ogrenmeDurum" style="font-size:0.78rem;color:var(--text-muted);"></span><br><small style="color:var(--text-muted)">Raporda "🧠 Bunu öğren"e bastığınız ihlal→hüküm çiftleri saklanır; benzer ihlallerde öncelikli önerilir. GitHub token kayıtlıysa her öğrenişte depodaki <code>ogrenme.json</code> dosyasına otomatik yazılır, her cihaz aynı birikimi okur.</small></div>
+            <div style="margin-top:10px;font-size:0.85rem;"><i class="ik ik-beyin"></i> Öğrenilen eşleştirme: <b id="ogrenmeSayi">0</b> <button type="button" class="btn btn-sm" style="padding:2px 8px;font-size:0.75rem;margin-left:6px;" onclick="ogrenmeSenkronDugme()"><i class="ik ik-bulut"></i> GitHub ile senkronla</button><button type="button" class="btn btn-sm" style="padding:2px 8px;font-size:0.75rem;margin-left:6px;" onclick="ogrenmeTemizle()">Temizle</button><br><span id="ogrenmeDurum" style="font-size:0.78rem;color:var(--text-muted);"></span><br><small style="color:var(--text-muted)">Raporda "<i class="ik ik-beyin"></i> Bunu öğren"e bastığınız ihlal→hüküm çiftleri saklanır; benzer ihlallerde öncelikli önerilir. GitHub token kayıtlıysa her öğrenişte depodaki <code>ogrenme.json</code> dosyasına otomatik yazılır, her cihaz aynı birikimi okur.</small></div>
             <script>try{var _o=JSON.parse(localStorage.getItem('isg_ogrenme')||'[]').filter(function(e){return !e.silindi});document.getElementById('ogrenmeSayi').textContent=_o.length;}catch(e){}</script>
             </div>
         </details>
         <details class="ayar-bolum" data-bolum="GitHub Bağlantısı">
-            <summary>☁️ GitHub Bağlantısı</summary>
+            <summary><i class="ik ik-bulut"></i> GitHub Bağlantısı</summary>
             <div class="ayar-ic">
             <div style="margin-top:14px;padding-top:10px;border-top:1px solid var(--border);">
-                <div style="font-weight:700;font-size:0.9rem;margin-bottom:6px;">🔗 GitHub bağlantısı <span id="ghTik" style="margin-left:6px;"></span></div>
+                <div style="font-weight:700;font-size:0.9rem;margin-bottom:6px;"><i class="ik ik-baglanti"></i> GitHub bağlantısı <span id="ghTik" style="margin-left:6px;"></span></div>
                 <div style="display:flex;flex-wrap:wrap;gap:6px;align-items:center;">
                     <input type="text" id="ghRepoGirdi" placeholder="kullanıcı/depo (örn. hamzakivrak/DayanakBul)" style="flex:1;min-width:200px;padding:7px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text-main);font-size:0.85rem;" autocomplete="off">
                     <input type="password" id="ghTokenGirdi" placeholder="github_pat_…" style="flex:1;min-width:200px;padding:7px;border-radius:6px;border:1px solid var(--border);background:var(--bg);color:var(--text-main);font-size:0.85rem;" autocomplete="off">
-                    <button type="button" class="btn btn-sm" style="padding:6px 12px;font-size:0.8rem;background:var(--primary);color:#fff;" onclick="ghKaydetDogrula()">Kaydet ve doğrula</button>
+                    <button type="button" class="btn btn-sm" style="padding:6px 12px;font-size:0.8rem;background:var(--primary-bg);color:#fff;" onclick="ghKaydetDogrula()">Kaydet ve doğrula</button>
                     <button type="button" class="btn btn-sm" style="padding:6px 10px;font-size:0.8rem;" onclick="ghSil()">Sil</button>
                 </div>
                 <div id="ghDurumMetin" style="font-size:0.8rem;margin-top:5px;color:var(--text-muted);"></div>
@@ -383,22 +236,22 @@
             </div>
         </details>
         <details class="ayar-bolum" data-bolum="Mevzuat Verisi">
-            <summary>📚 Mevzuat Verisi</summary>
+            <summary><i class="ik ik-kutuphane"></i> Mevzuat Verisi</summary>
             <div class="ayar-ic">
-                <button class="btn btn-primary btn-sm" style="width:100%;margin-bottom:8px;" onclick="toggleSidebar(); gmAc()">🔄 Mevzuat Güncelleme Merkezi</button>
-                <button id="gmBekleyenSidebarBtn" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:8px;" onclick="toggleSidebar(); gmBekleyenAc()">🔔 Bekleyen resmî güncellemeler</button>
-                <button class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:8px;" onclick="hardSyncFromCloud()">🔄 Buluttan Zorla Güncelle</button>
-                <button class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:12px;" onclick="toggleSidebar(); document.getElementById('parserModal').style.display='flex'">📚 ZIP'ten JSON Üret</button>
-            <label>📂 Veritabanı (.json)</label>
+                <button class="btn btn-primary btn-sm" style="width:100%;margin-bottom:8px;" onclick="toggleSidebar(); gmAc()"><i class="ik ik-yenile"></i> Mevzuat Güncelleme Merkezi</button>
+                <button id="gmBekleyenSidebarBtn" class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:8px;" onclick="toggleSidebar(); gmBekleyenAc()"><i class="ik ik-zil"></i> Bekleyen resmî güncellemeler</button>
+                <button class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:8px;" onclick="hardSyncFromCloud()"><i class="ik ik-yenile"></i> Buluttan Zorla Güncelle</button>
+                <button class="btn btn-secondary btn-sm" style="width:100%;margin-bottom:12px;" onclick="toggleSidebar(); document.getElementById('parserModal').style.display='flex'"><i class="ik ik-kutuphane"></i> ZIP'ten JSON Üret</button>
+            <label><i class="ik ik-klasor"></i> Veritabanı (.json)</label>
             <p style="font-size:0.75rem; color:var(--text-muted); margin-bottom:5px;">Buluttan otomatik çekilir. Manuel yüklemek için:</p>
             <input type="file" id="jsonFile" accept=".json" style="cursor: pointer; margin-bottom:5px; padding: 5px;">
             <div id="dbStatus" class="status-badge" style="display: none; width:100%; justify-content:center;"></div>
             </div>
         </details>
         <details class="ayar-bolum" data-bolum="Gelişmiş">
-            <summary>🛠️ Gelişmiş</summary>
+            <summary><i class="ik ik-anahtarlik"></i> Gelişmiş</summary>
             <div class="ayar-ic">
-                <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="toggleSidebar(); document.getElementById('debugModal').style.display='flex'">🐞 Hata Ayıklama (Debug)</button>
+                <button class="btn btn-secondary btn-sm" style="width:100%;" onclick="toggleSidebar(); document.getElementById('debugModal').style.display='flex'"><i class="ik ik-bocek"></i> Hata Ayıklama (Debug)</button>
             </div>
         </details>
         <script>
@@ -412,7 +265,7 @@
 <div class="modal-overlay" id="debugModal">
     <div class="modal-content" style="max-width: 700px; height: 70vh;">
         <span class="close-modal" onclick="document.getElementById('debugModal').style.display='none'">&times;</span>
-        <h2 style="border:none; margin:0;">🐞 Sistem Günlükleri</h2>
+        <h2 style="border:none; margin:0;"><i class="ik ik-bocek"></i> Sistem Günlükleri</h2>
         <div id="debugLog">Sistem başlatıldı...</div>
         <button class="btn btn-secondary btn-sm" style="margin-top:10px; width:100%;" onclick="document.getElementById('debugLog').innerHTML=''">Temizle</button>
     </div>
@@ -421,10 +274,10 @@
 <div class="modal-overlay" id="parserModal">
     <div class="modal-content">
         <span class="close-modal" onclick="document.getElementById('parserModal').style.display='none'">&times;</span>
-        <h2 style="border: none; color: var(--primary);">📚 JSON Dönüştürücü</h2>
+        <h2 style="border: none; color: var(--primary);"><i class="ik ik-kutuphane"></i> JSON Dönüştürücü</h2>
         <p style="font-size: 0.85rem; color: var(--text-muted);">TXT formatındaki mevzuatları içeren ZIP dosyasını seçin. (Eklerin çoklu atıflarını görebilmek için veritabanınızı bir kez buradan yeniden üretmeniz önerilir.)</p>
         <div class="upload-area" onclick="document.getElementById('zipFileInput').click()">
-            <div style="font-size: 2.5rem; margin-bottom: 5px;">📦</div>
+            <div style="font-size: 2.5rem; margin-bottom: 5px;"><i class="ik ik-paket"></i></div>
             <strong style="color: var(--primary);">ZIP Dosyası Yükle</strong>
         </div>
         <input type="file" id="zipFileInput" accept=".zip" style="display: none;">
@@ -435,7 +288,7 @@
 <div class="modal-overlay" id="zipSearchModal">
     <div class="modal-content" style="max-width: 900px; height: 85vh;">
         <span class="close-modal" onclick="closeZipSearchModal()">&times;</span>
-        <h2 style="border:none; margin-bottom:10px; color: var(--primary);">📖 Orijinal Mevzuat Arşivi</h2>
+        <h2 style="border:none; margin-bottom:10px; color: var(--primary);"><i class="ik ik-kitap"></i> Orijinal Mevzuat Arşivi</h2>
         <div class="zip-search-wrapper">
             <div class="zip-info-card"><b>İpucu:</b> Önce aranacak metni, sonra noktalı virgül (<b>;</b>), en son aramak istediğiniz yönetmeliğin adını yazın. (Örn: <i>hava hızı ; maden</i>)</div>
             <div class="zip-search-box">
@@ -450,7 +303,7 @@
 <div class="modal-overlay" id="zipDetailOverlay" style="z-index: 1100;">
     <div class="modal-content" id="zipDetailPanel">
         <div class="zip-modal-header">
-            <h2 id="zipDetailTitle">Detay</h2><button type="button" id="zipDetailGit" class="btn btn-sm" style="padding:3px 10px;font-size:0.78rem;background:#0f766e;color:#fff;margin-left:10px;" onclick="if(window._zipSeciliMatch) mevzuatKaynaginaGit(window._zipSeciliMatch.mevzuatAdi, window._zipSeciliMatch.snippet)" title="Resmî metni mevzuat.gov.tr'de açılır pencerede açar">🌐 mevzuat.gov.tr</button>
+            <h2 id="zipDetailTitle">Detay</h2><button type="button" id="zipDetailGit" class="btn btn-sm" style="padding:3px 10px;font-size:0.78rem;background:transparent;color:var(--primary);border:1px solid var(--border);margin-left:10px;" onclick="if(window._zipSeciliMatch) mevzuatKaynaginaGit(window._zipSeciliMatch.mevzuatAdi, window._zipSeciliMatch.snippet)" title="Resmî metni mevzuat.gov.tr'de açılır pencerede açar"><i class="ik ik-dunya"></i> mevzuat.gov.tr</button>
             <span class="close-modal" style="position: static;" onclick="closeZipDetailPanel()">&times;</span>
         </div>
         <div id="zipDetailContent"></div>
@@ -461,10 +314,10 @@
     <div class="modal-content" style="max-width: 900px; height: 90vh; padding:0; display:flex; flex-direction:column; overflow:hidden;">
         <div class="zip-modal-header" style="flex-direction:column; align-items:stretch; gap:6px;">
             <div style="display:flex; justify-content:space-between; align-items:center;">
-                <h2 id="altPanelTitle" style="font-size:1.05rem; margin:0;">🔍 Alternatif Dayanak Ara</h2>
+                <h2 id="altPanelTitle" style="font-size:1.05rem; margin:0;"><i class="ik ik-ara"></i> Dayanağı değiştir</h2>
                 <span class="close-modal" style="position: static;" onclick="closeAltPanel()">&times;</span>
             </div>
-            <div style="font-size:0.78rem; color:var(--text-muted);">① Mevzuat seçin &nbsp;→&nbsp; ② Şelale ile kelime arayın <i>veya</i> AI ile bulun &nbsp;→&nbsp; ③ Seçeneğe <b>✅ Bunu Kullan</b> deyin; rapordaki madde değişir.</div>
+            <p class="ipucu">Mevzuat seçin, kelimeyle arayın ya da yapay zekâya buldurun. “Bunu kullan” dediğinizde rapordaki madde değişir.</p>
         </div>
         <div id="altPanelBody" style="padding: 15px 20px 20px 20px; overflow-y: auto; flex:1; background: var(--bg);"></div>
     </div>
@@ -489,45 +342,6 @@
     </div>
 </div>
 
-<div class="modal-overlay" id="manualMappingModal">
-    <div class="modal-content" style="max-width: 950px; height: 85vh;">
-        <span class="close-modal" onclick="document.getElementById('manualMappingModal').style.display='none'">&times;</span>
-        <h2 style="border:none; margin-bottom: 5px; color: var(--primary);">🔗 Mevzuat Etiketleme (Ön Eşleştirme)</h2>
-        <p style="font-size: 0.85rem; color: var(--text-muted); margin-bottom: 5px;">Sol taraftan ihlali seçin, sağ taraftan o ihlalle ilişkili olabilecek mevzuatları işaretleyin. <br><span style="color:var(--secondary); font-weight:bold;">İpucu:</span> Tekli seçim için tıklayın. Çoklu seçim yapmak isterseniz klavyeden <b>CTRL</b> tuşuna basılı tutarak (veya mobilde <b>basılı tutarak</b>) tıklayın.</p>
-        
-        <div class="mapping-container">
-            <div class="mapping-pane">
-                <div class="mapping-pane-header" style="background: rgba(79,70,229,0.1); color: var(--primary); flex-direction: column; align-items: stretch; gap: 8px;">
-                    <div style="display:flex; justify-content:space-between; align-items:center;">
-                        <span>📋 Ayrıştırılan İhlaller</span>
-                        <div style="display:flex; gap:5px; flex-wrap: wrap; justify-content: flex-end;">
-                            <button class="btn btn-success btn-sm" style="padding: 4px 8px; font-size: 0.75rem;" onclick="applyAllManualFilters()">✔️ Hepsini Uygula</button>
-                            <button class="btn btn-primary btn-sm" id="btnAutoMapAI" style="padding: 4px 8px; font-size: 0.75rem;" onclick="autoSuggestMappingAI()">🤖 AI ile Seç</button>
-                            <button class="btn btn-secondary btn-sm" style="padding: 4px 8px; font-size: 0.75rem;" onclick="selectAllMappingViolations()">Tümünü Seç</button>
-                            <button class="btn btn-danger btn-sm" style="padding: 4px 8px; font-size: 0.75rem;" onclick="deselectAllMappingViolations()">Temizle</button>
-                        </div>
-                    </div>
-                </div>
-                <div class="mapping-list" id="mappingViolationsList">
-                    </div>
-            </div>
-
-            <div class="mapping-pane">
-                <div class="mapping-pane-header" style="background: rgba(14,165,233,0.1); color: var(--secondary); flex-direction: column; align-items: stretch; gap: 8px;">
-                    <div style="display:flex; justify-content:space-between;">📚 Mevzuat Kütüphanesi <span style="font-size:0.75rem; font-weight:normal;" id="mappingStatusText"></span></div>
-                    <input type="text" id="mappingSearchInput" placeholder="Mevzuat Ara (Örn: Yapı, Ekipman)..." onkeyup="filterMappingMevzuat(this.value)" style="margin-bottom: 0; padding: 6px; font-size: 0.85rem; height: 30px;">
-                </div>
-                <div class="mapping-list" id="mappingMevzuatList">
-                    </div>
-            </div>
-        </div>
-        
-        <div style="margin-top: 15px; display: flex; justify-content: flex-end;">
-            <button class="btn btn-success" onclick="confirmManualMapping()">✅ Etiketlemeyi Tamamla ve İlerle</button>
-        </div>
-    </div>
-</div>
-
 <script>
     // Ortak ayrıştırıcı (parser.js): uygulama ve GitHub Actions aynı kodu kullanır
     const { normalizeEkNo, parseMevzuatText } = window.MevzuatParser;
@@ -542,13 +356,11 @@
         
         if (!window.isDesktopView) {
             viewportMeta.setAttribute('content', 'width=1200');
-            toggleBtn.innerHTML = '📱';
-            toggleBtn.title = 'Mobil Görünüme Geç';
+            toggleBtn.textContent = 'Telefon görünümüne geç';
             window.isDesktopView = true;
         } else {
-            viewportMeta.setAttribute('content', 'width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no');
-            toggleBtn.innerHTML = '🖥️';
-            toggleBtn.title = 'Masaüstü Görünüme Geç';
+            viewportMeta.setAttribute('content', 'width=device-width, initial-scale=1, viewport-fit=cover');
+            toggleBtn.textContent = 'Masaüstü görünümüne geç';
             window.isDesktopView = false;
         }
     }
@@ -556,20 +368,7 @@
     // ==========================================
     // UI/UX KONTROLLERİ (TABLAR, SIDEBAR, TEMA)
     // ==========================================
-    function switchTab(tabId) {
-        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
-        document.querySelectorAll('.tab-btn').forEach(el => el.classList.remove('active'));
-        document.getElementById(tabId).classList.add('active');
-        
-        if (window.event && window.event.currentTarget && window.event.type === 'click') {
-            window.event.currentTarget.classList.add('active');
-        } else {
-            const tabButtons = document.querySelectorAll('.tab-btn');
-            if (tabId === 'tab1' && tabButtons[0]) tabButtons[0].classList.add('active');
-            else if (tabId === 'tab2' && tabButtons[1]) tabButtons[1].classList.add('active');
-            else if (tabId === 'tab3' && tabButtons[2]) tabButtons[2].classList.add('active');
-        }
-    }
+    // switchTab: arayuz.js
 
     function toggleSidebar() {
         const sidebar = document.getElementById('settingsSidebar');
@@ -629,6 +428,14 @@
     // ==========================================
     // TÜRKÇE TITLE CASE DÜZELTİCİ (YENİ - GELİŞMİŞ ROMA VE BENT UYUMU)
     // ==========================================
+    // Listelerde okunaklı ad: tamamı büyük harfli mevzuat adları "Her Kelimenin İlki Büyük" gösterilir (veri değişmez)
+    const _mevAd = {};
+    function mevAd(ad) {
+        if (_mevAd[ad] !== undefined) return _mevAd[ad];
+        const h = String(ad || '').replace(/[^a-zçğıöşüA-ZÇĞİÖŞÜ]/g, ''), b = h.replace(/[^A-ZÇĞİÖŞÜ]/g, '').length;
+        return (_mevAd[ad] = h.length && b / h.length > 0.5 ? toTitleCaseTR(ad).replace(/ Hakkında /g, ' Hakkında ').replace(/ Dair /g, ' Dair ') : String(ad || ''));
+    }
+    const kutuMevAdi = cb => (mevzuatDB[parseInt(cb.value)] || {}).mevzuat_adi || '';
     function toTitleCaseTR(str) {
         if(!str) return "";
         const LET = "a-zA-ZçğıöşüÇĞİÖŞÜ";
@@ -797,8 +604,8 @@
         logEl.scrollTop = logEl.scrollHeight;
     }
 
-    function hardSyncFromCloud() {
-        if(confirm("Önbellek silinip veritabanı buluttan (GitHub) yeniden indirilecek. Mevzuat Güncelleme Merkezi'ndeki yerel değişiklikleriniz KORUNUR. Onaylıyor musunuz?")) {
+    async function hardSyncFromCloud() {
+        if(await onay("Önbellek silinip veritabanı buluttan (GitHub) yeniden indirilecek. Mevzuat Güncelleme Merkezi'ndeki yerel değişiklikleriniz KORUNUR. Onaylıyor musunuz?")) {
             Promise.all([idbKV('readwrite', s => s.delete('AktifMevzuat')), idbKV('readwrite', s => s.delete('IPCTablo'))])
                 .then(() => { window.location.href = window.location.pathname + "?v=" + new Date().getTime(); })
                 .catch(() => alert("Önbellek temizlenemedi, tarayıcı ayarlarından verileri temizleyin."));
@@ -885,7 +692,7 @@
 
     function apiKeyOzetiGuncelle() {
         const el = document.getElementById('apiKeySummary');
-        if (el) el.textContent = `🔑 API Key'ler (Gemini: ${geminiApiKeys.length} · Grok: ${apiKeys.length}) — tıklayıp açın`;
+        if (el) el.textContent = `API Key'ler (Gemini: ${geminiApiKeys.length} · Grok: ${apiKeys.length}) — tıklayıp açın`;
     }
     function renderApiKeys() {
         apiKeyOzetiGuncelle();
@@ -898,9 +705,9 @@
             let u = apiTracker[k];
             list.innerHTML += `
             <div style="margin-bottom:8px; width:100%;">
-                <span class="badge" style="background:rgba(3,105,161,0.1); color:var(--secondary); border-color:var(--secondary);">🔑 ${masked} <span class="badge-remove" onclick="removeApiKey(${i})">✖</span></span>
+                <span class="badge" style="background:var(--soft); color:var(--secondary); border-color:var(--secondary);"><i class="ik ik-anahtar"></i> ${masked} <span class="badge-remove" onclick="removeApiKey(${i})"><i class="ik ik-kapat"></i></span></span>
                 <div class="usage-stats">
-                    <span>⏳ Dk: <b>${u.reqMin}</b>/30 İst. (${u.tokMin} Tok) | 📅 Gün: <b>${u.reqDay}</b>/14400 İst.</span>
+                    <span><i class="ik ik-bekle"></i> Dk: <b>${u.reqMin}</b>/30 İst. (${u.tokMin} Tok) | <i class="ik ik-takvim"></i> Gün: <b>${u.reqDay}</b>/14400 İst.</span>
                     <button onclick="manualResetUsage('${k}')">Sıfırla</button>
                 </div>
             </div>`;
@@ -940,9 +747,9 @@
             let u = apiTracker[k];
             list.innerHTML += `
             <div style="margin-bottom:8px; width:100%;">
-                <span class="badge" style="background:rgba(79,70,229,0.1); color:var(--primary); border-color:var(--primary);">✨ ${masked} <span class="badge-remove" onclick="removeGeminiApiKey(${i})">✖</span></span>
+                <span class="badge" style="background:var(--soft); color:var(--primary); border-color:var(--primary);"><i class="ik ik-parilti"></i> ${masked} <span class="badge-remove" onclick="removeGeminiApiKey(${i})"><i class="ik ik-kapat"></i></span></span>
                 <div class="usage-stats">
-                    <span>⏳ Dk: <b>${u.reqMin}</b>/15 İst. (${u.tokMin} Tok) | 📅 Gün: <b>${u.reqDay}</b>/1500 İst.</span>
+                    <span><i class="ik ik-bekle"></i> Dk: <b>${u.reqMin}</b>/15 İst. (${u.tokMin} Tok) | <i class="ik ik-takvim"></i> Gün: <b>${u.reqDay}</b>/1500 İst.</span>
                     <button onclick="manualResetUsage('${k}')">Sıfırla</button>
                 </div>
             </div>`;
@@ -1068,6 +875,7 @@
                 });
             });
         }
+        chunks.forEach(c => { c.metin = String(c.metin).replace(/^\s*[-–—]\s+/, '').trim(); });   // "8. - İşyerinin…" satırlarındaki ayraç
         return chunks;
     }
 
@@ -1508,7 +1316,7 @@
         const dbStatus = document.getElementById('dbStatus');
         dbStatus.style.display = 'inline-flex'; 
         dbStatus.className = 'status-badge success'; 
-        dbStatus.innerHTML = `✅ ${msg}`;
+        dbStatus.innerHTML = `<i class="ik ik-onay"></i> ${msg}`;
         document.getElementById('splitBtn').disabled = false;
     }
 
@@ -1567,6 +1375,8 @@
         const rawText = document.getElementById('violationsInput').value;
         if (!rawText.trim()) return;
 
+        // Önceki çalışma varsa kaybolmasın: Kayıtlı raporlar'a kopyası alınır
+        if (Object.keys(finalReportData).length && window.oncekiRaporuSakla) oncekiRaporuSakla();
         violationsArray = [];
         finalReportData = {}; 
         const lines = rawText.split('\n');
@@ -1623,10 +1433,9 @@
         selectedMappedVIndices = [0]; 
         
         document.getElementById('mappingSearchInput').value = "";
-        document.getElementById('manualMappingModal').style.display = 'flex';
-        
         renderMappingViolations();
         renderMappingMevzuats();
+        adimGit(2);
     }
 
     let pressTimer;
@@ -1719,35 +1528,27 @@
 
     function renderMappingViolations() {
         const listEl = document.getElementById('mappingViolationsList');
-        listEl.innerHTML = '';
-        
-        violationsArray.forEach((v, index) => {
-            const count = manualUserMapping[index] ? manualUserMapping[index].length : 0;
-            const badgeHtml = count > 0 ? `<span class="map-badge-count">${count}</span>` : '';
-            const activeClass = selectedMappedVIndices.includes(index) ? 'active' : '';
-            
-            listEl.innerHTML += `
-                <div class="map-viol-item ${activeClass}" 
+        listEl.innerHTML = violationsArray.map((v, index) => {
+            const sec = manualUserMapping[index] || [], etkin = selectedMappedVIndices.includes(index);
+            return `
+                <div class="map-viol-item ${etkin ? 'active' : ''}" 
                      onclick="handleViolClick(event, ${index})"
                      oncontextmenu="handleViolLongPress(event, ${index})"
                      ontouchstart="startPress(event, ${index})"
                      ontouchend="endPress()"
                      ontouchmove="cancelPress()">
-                    <div style="display:flex; justify-content:space-between; align-items:flex-start; gap:8px; pointer-events:none;">
-                        <div><b>${v.number}</b> ${v.text}</div>
-                        ${badgeHtml}
+                    <div class="mv-metin"><b>${escapeHTML(v.number)}</b> ${escapeHTML(v.text)}</div>
+                    <div class="mv-etiketler">${sec.length ? sec.slice(0, 3).map(m => `<span class="badge">${escapeHTML(mevAd((mevzuatDB[m] || {}).mevzuat_adi))}</span>`).join('') + (sec.length > 3 ? `<span class="badge">+${sec.length - 3}</span>` : '') : '<span class="mv-bos">Mevzuat seçilmedi</span>'}</div>
+                    <div class="mv-kutular" onclick="event.stopPropagation();" ontouchstart="event.stopPropagation();" oncontextmenu="event.stopPropagation();">
+                        <input type="text" id="mevNameInput_${index}" placeholder="Mevzuat adı" aria-label="Mevzuat adı" value="${escapeHTML(mevAd(v.suggestedMevzuat || '')).replace(/"/g, '&quot;')}" oninput="violationsArray[${index}].suggestedMevzuat = this.value" onkeydown="if(event.key==='Enter')applyManualFilters(${index})">
+                        <input type="text" id="kwInput_${index}" placeholder="Kilit kelimeler" aria-label="Kilit kelimeler" value="${escapeHTML(v.userKeyword || '').replace(/"/g, '&quot;')}" oninput="violationsArray[${index}].userKeyword = this.value; violationsArray[${index}].kwFromAI = false" onkeydown="if(event.key==='Enter')applyManualFilters(${index})">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="applyManualFilters(${index})">Uygula</button>
                     </div>
-                    <div style="margin-top: 8px; display: flex; gap: 6px; flex-wrap: wrap; cursor: default;"
-                         onclick="event.stopPropagation();"
-                         ontouchstart="event.stopPropagation();"
-                         oncontextmenu="event.stopPropagation();">
-                        <input type="text" id="mevNameInput_${index}" placeholder="Mevzuat Adı..." value="${(v.suggestedMevzuat || '').replace(/&/g,'&amp;').replace(/"/g,'&quot;')}" oninput="violationsArray[${index}].suggestedMevzuat = this.value" style="flex: 1; min-width: 110px; padding: 6px; font-size: 0.8rem; margin-bottom: 0; border: 1px solid var(--border);">
-                        <input type="text" id="kwInput_${index}" placeholder="Kilit Kelime..." value="${v.userKeyword || ''}" oninput="violationsArray[${index}].userKeyword = this.value; violationsArray[${index}].kwFromAI = false" style="flex: 1; min-width: 110px; padding: 6px; font-size: 0.8rem; margin-bottom: 0; border: 1px solid var(--border);">
-                        <button type="button" class="btn btn-primary btn-sm" onclick="applyManualFilters(${index})">Uygula</button>
-                    </div>
-                </div>
-            `;
-        });
+                </div>`;
+        }).join('');
+        const dolu = violationsArray.filter((_, i) => (manualUserMapping[i] || []).length).length, e = document.getElementById('etiketDurumu');
+        if (e) e.textContent = `${violationsArray.length} ihlalin ${dolu} tanesine mevzuat seçildi`;
+        if (window.kayitIste) kayitIste();
     }
 
     function selectAllMappingViolations() {
@@ -1791,12 +1592,12 @@
         listEl.innerHTML = '';
         
         if (selectedMappedVIndices.length === 0) {
-            statusText.innerHTML = `(<span style="color:var(--danger);font-weight:bold;">Lütfen sol taraftan ihlal seçin</span>)`;
+            statusText.textContent = 'Önce soldan ihlal seçin';
             return;
         }
 
         const selectedNums = selectedMappedVIndices.map(i => violationsArray[i].number.replace('.', '')).join(', ');
-        statusText.innerHTML = `(Seçili İhlaller: <b>${selectedNums}</b>)`;
+        statusText.textContent = selectedMappedVIndices.length === 1 ? `İhlal ${selectedNums} için` : `${selectedMappedVIndices.length} ihlal için`;
 
         let sortedMevzuat = mevzuatDB.map((mev, index) => {
             let mappedCount = 0;
@@ -1816,20 +1617,15 @@
             let { mev, index, mappedCount } = item;
             let isChecked = (mappedCount === selectedMappedVIndices.length && mappedCount > 0) ? 'checked' : '';
             
-            let itemStyle = "";
-            if (mappedCount === selectedMappedVIndices.length && mappedCount > 0) {
-                itemStyle = 'background: rgba(16, 185, 129, 0.1); border-left: 4px solid var(--success); font-weight: 800;';
-            } else if (mappedCount > 0 && mappedCount < selectedMappedVIndices.length) {
-                itemStyle = 'opacity: 0.8; border-left: 4px solid var(--secondary); background: rgba(14,165,233,0.05);';
-            }
+            const secimSinif = mappedCount > 0 ? (mappedCount === selectedMappedVIndices.length ? 'secili' : 'kismen') : '';
 
             const filter = tightNormalize(searchInput);
             const displayStyle = tightNormalize(mev.mevzuat_adi).indexOf(filter) > -1 ? "" : "display:none;";
             
             listEl.innerHTML += `
-                <label class="map-mev-item" style="${displayStyle} ${itemStyle}">
+                <label class="map-mev-item ${secimSinif}" style="${displayStyle}">
                     <input type="checkbox" id="cb_mev_${index}" value="${index}" ${isChecked} onchange="toggleMappingMevzuat(${index}, this.checked)">
-                    <span>${mev.mevzuat_adi}</span>
+                    <span>${escapeHTML(mevAd(mev.mevzuat_adi))}</span>
                 </label>
             `;
         });
@@ -1898,10 +1694,10 @@
     function kilitTokenleri(s) { let t = []; String(s || '').split(/[,;]+/).map(x => x.trim()).filter(Boolean).forEach(x => { t = t.concat(getCleanTokens(x)); }); return t; }
 
     async function autoSuggestMappingAI() {
-        if (apiKeys.length === 0 && geminiApiKeys.length === 0) { alert("Lütfen ayarlar menüsünden API Key ekleyin."); return; }
+        if (apiKeys.length === 0 && geminiApiKeys.length === 0) { alert("⚠ Yapay zekâ için önce Ayarlar'dan API key ekleyin."); return; }
         const btn = document.getElementById('btnAutoMapAI');
         const origText = btn.innerHTML;
-        btn.innerHTML = "⏳ Düşünüyor...";
+        btn.innerHTML = `<i class="ik ik-bekle"></i> Düşünüyor…`;
         btn.disabled = true;
 
         // KURAL: 6331 dayanağıyla doğrudan çıkarılmamış yönetmelikler AI eşleştirmesine hiç gönderilmez
@@ -1951,7 +1747,7 @@ Kurallar:
         const gruplar = []; for (let st = 0; st < kalanIdx.length; st += GRUP) gruplar.push(kalanIdx.slice(st, st + GRUP));
         let bitenIhlal = 0; const basarisiz = [];
         const grupIsle = async (grup, jobNo) => {
-            btn.innerHTML = `⏳ Düşünüyor... ${bitenIhlal}/${violationsArray.length}`;
+            btn.innerHTML = `<i class="ik ik-bekle"></i> Düşünüyor... ${bitenIhlal}/${violationsArray.length}`;
             const girdi = grup.map(i => {
                 const v = violationsArray[i];
                 const ogIds = ogrenmeBul(v.text, allowedIds).slice(0, 1).map(b => b.chunk.mevIdx);
@@ -1987,12 +1783,12 @@ Kurallar:
                 if (kl.length && !(violationsArray[vIdx].userKeyword || '').trim()) { violationsArray[vIdx].userKeyword = kilitZenginlestir(violationsArray[vIdx].text, kl.join(', ')); violationsArray[vIdx].kwFromAI = true; }
             });
             bitenIhlal += grup.length;
-            btn.innerHTML = `⏳ Düşünüyor... ${bitenIhlal}/${violationsArray.length}`;
+            btn.innerHTML = `<i class="ik ik-bekle"></i> Düşünüyor... ${bitenIhlal}/${violationsArray.length}`;
         };
         await paralelIsle(gruplar, grupIsle, 600);
         if (basarisiz.length) { // başarısızları bir kez, bir sonraki key'lerle tekrar dene
             const tekrar = basarisiz.splice(0);
-            btn.innerHTML = `⏳ ${tekrar.length} grup yeniden deneniyor...`;
+            btn.innerHTML = `<i class="ik ik-bekle"></i> ${tekrar.length} grup yeniden deneniyor...`;
             await paralelIsle(tekrar, (st, no) => grupIsle(st, no + 1), 1500);
             hataliGrup = basarisiz.length;
         }
@@ -2000,7 +1796,7 @@ Kurallar:
         const bos = kalanIdx.filter(i => !(violationsArray[i].userKeyword || '').trim() && !(manualUserMapping[i] || []).length);
         if (bos.length && bos.length < kalanIdx.length) {
             const g2 = []; for (let i = 0; i < bos.length; i += GRUP) g2.push(bos.slice(i, i + GRUP));
-            btn.innerHTML = `⏳ ${bos.length} boş kalan ihlal yeniden deneniyor...`;
+            btn.innerHTML = `<i class="ik ik-bekle"></i> ${bos.length} boş kalan ihlal yeniden deneniyor...`;
             await paralelIsle(g2, (g, no) => grupIsle(g, no + 2), 1500);
         }
         if (okunan === 0 && !onDoldurulan) { alert("Yapay zeka önerisi alınamadı. Anahtarlarınızı ve kotanızı kontrol edin."); return; }
@@ -2029,16 +1825,15 @@ Kurallar:
     }
 
     function confirmManualMapping() {
-        document.getElementById('manualMappingModal').style.display = 'none';
         buildSliderUI(manualUserMapping);
         finishSetupAndShow();
+        adimGit(3);
     }
 
     function finishSetupAndShow() {
         currentSlideIndex = 0; 
         updateSliderView();
         renderFinalReport();
-        document.getElementById('workArea').style.display = 'block';
     }
 
     function buildSliderUI(mappingData) {
@@ -2050,38 +1845,35 @@ Kurallar:
             let checkboxesHTML = '';
             let preCheckedIds = mappingData && mappingData[vIndex] ? mappingData[vIndex] : [];
 
-            mevzuatDB.forEach((mev, index) => {
+            mevzuatDB.map((mev, index) => ({ mev, index })).sort((x, y) => preCheckedIds.includes(y.index) - preCheckedIds.includes(x.index) || x.index - y.index).forEach(({ mev, index }) => {
                 let isChecked = preCheckedIds.includes(index) ? 'checked' : '';
-                checkboxesHTML += `<label class="mev-check-item"><input type="checkbox" value="${index}" ${isChecked} onchange="updateSelectedBadges(${vIndex})"><span class="mev-label-text">${mev.mevzuat_adi}</span></label>`;
+                checkboxesHTML += `<label class="mev-check-item"><input type="checkbox" value="${index}" ${isChecked} onchange="updateSelectedBadges(${vIndex})"><span class="mev-label-text">${escapeHTML(mevAd(mev.mevzuat_adi))}</span></label>`;
             });
 
             const slide = document.createElement('div');
             slide.className = 'violation-slide'; slide.id = `slide_${vIndex}`;
             
             slide.innerHTML = `
-                <div class="opt-header-bar">
-                    📌 İhlal: ${violation.text}
-                    ${violation.userKeyword ? `<br><span style="color:var(--secondary); font-size:0.8rem;">🔑 Kilit Kelimeniz: <b>${violation.userKeyword}</b></span>` : ''}
+                <div class="opt-header-bar">${escapeHTML(violation.number + ' ' + violation.text)}
+                    ${violation.userKeyword ? `<small>Kilit kelimeler: ${escapeHTML(violation.userKeyword)}</small>` : ''}
                 </div>
-                
-                <input type="text" class="mevzuat-search" placeholder="Aramak istediğiniz mevzuatı filtreleyin..." onkeyup="filterMevzuat(this, 'mevList_${vIndex}')">
-                <div class="mevzuat-checkbox-list" id="mevList_${vIndex}">${checkboxesHTML}</div>
-                <div id="selectedBadges_${vIndex}" class="selected-badges"><span style="font-size:0.75rem; color:var(--text-muted);">Seçim yapmadınız...</span></div>
-                
-                <div class="tools-toolbar">
-                    <div class="tool-section">
-                        <span class="tool-header">✍️ 1. Şelale (Cascade) Arama</span>
-                        <div class="tool-hint">Aramak istediğiniz kelimeleri yazın.</div>
-                        <div class="input-group" style="margin-top:4px;">
-                            <input type="text" id="manualKw_${vIndex}" placeholder="Kelimeler..." value="${violation.userKeyword || ''}">
-                            <button class="btn btn-secondary btn-sm" onclick="runManualSearch(${vIndex})">Ara</button>
-                        </div>
+                <div class="tt-izgara">
+                    <div>
+                        <input type="search" class="mevzuat-search" placeholder="Mevzuat adıyla süz" aria-label="Mevzuat adıyla süz" oninput="filterMevzuat(this, 'mevList_${vIndex}')">
+                        <div class="mevzuat-checkbox-list" id="mevList_${vIndex}">${checkboxesHTML}</div>
+                        <div id="selectedBadges_${vIndex}" class="selected-badges"></div>
                     </div>
-                    <div class="divider"></div>
-                    <div class="tool-section">
-                        <span class="tool-header">🤖 2. AI & TF-IDF Hibrit</span>
-                        <div class="tool-hint">AI senin için en doğru 1 maddeyi bulur.</div>
-                        <button class="btn btn-primary btn-sm" style="width: 100%; margin-top:4px;" id="btnHyde_${vIndex}" onclick="runAISearch(${vIndex})">✨ Otomatik Madde Bul</button>
+                    <div class="tools-toolbar">
+                        <div class="tool-section">
+                            <label for="manualKw_${vIndex}">Kelimeyle ara</label>
+                            <div class="input-group">
+                                <input type="text" id="manualKw_${vIndex}" placeholder="Örn. acil çıkış, kapı" value="${escapeHTML(violation.userKeyword || '').replace(/"/g, '&quot;')}" onkeydown="if(event.key==='Enter')runManualSearch(${vIndex})">
+                                <button class="btn btn-secondary btn-sm" onclick="runManualSearch(${vIndex})">Ara</button>
+                            </div>
+                        </div>
+                        <div class="tool-section">
+                            <button class="btn btn-secondary btn-sm" id="btnHyde_${vIndex}" onclick="runAISearch(${vIndex})"><i class="ik ik-parilti"></i> Yapay zekâ bulsun</button>
+                        </div>
                     </div>
                 </div>
 
@@ -2112,11 +1904,12 @@ Kurallar:
         const container = document.getElementById(`mevList_${vIndex}`);
         const badgesContainer = document.getElementById(`selectedBadges_${vIndex}`);
         const checkedBoxes = container.querySelectorAll('input[type="checkbox"]:checked');
-        if (checkedBoxes.length === 0) { badgesContainer.innerHTML = '<span style="font-size:0.75rem; color:var(--text-muted);">Seçim yapmadınız...</span>'; return; }
+        manualUserMapping[vIndex] = [...checkedBoxes].map(c => parseInt(c.value)); if (window.kayitIste) kayitIste();
+        if (checkedBoxes.length === 0) { badgesContainer.innerHTML = '<span class="soluk">Mevzuat seçilmedi</span>'; return; }
         let badgesHTML = '';
         checkedBoxes.forEach(cb => {
-            const name = cb.nextElementSibling.innerText;
-            badgesHTML += `<span class="badge" title="${name}">${name.length > 40 ? name.substring(0, 37) + "..." : name} <span class="badge-remove" onclick="uncheckMevzuat(${vIndex}, ${cb.value})">✖</span></span>`;
+            const name = escapeHTML(mevAd(kutuMevAdi(cb)));
+            badgesHTML += `<span class="badge" title="${name}">${name.length > 40 ? name.substring(0, 37) + "..." : name} <span class="badge-remove" onclick="uncheckMevzuat(${vIndex}, ${cb.value})"><i class="ik ik-kapat"></i></span></span>`;
         });
         badgesContainer.innerHTML = badgesHTML;
     }
@@ -2335,8 +2128,8 @@ Kurallar:
         ogrenmeHamYaz(l); renderFinalReport(); ogrenmeSayisiGuncelle(); ogrenmeOtomatikSenkron();
     }
     function ogrenmeSayisiGuncelle() { const el = document.getElementById('ogrenmeSayi'); if (el) el.textContent = ogrenmeOku().length; }
-    function ogrenmeTemizle() {
-        if (!confirm('Öğrenilen tüm eşleştirmeler silinsin mi? (GitHub senkronu açıksa buluttan da silinir)')) return;
+    async function ogrenmeTemizle() {
+        if (!await onay('Öğrenilen tüm eşleştirmeler silinsin mi? (GitHub senkronu açıksa buluttan da silinir)')) return;
         const simdi = Date.now(); ogrenmeHamYaz(ogrenmeHam().map(e => Object.assign({}, e, { silindi: true, ts: simdi })));
         ogrenmeSayisiGuncelle(); try { renderFinalReport(); } catch (e) { /* */ } ogrenmeOtomatikSenkron();
     }
@@ -2378,7 +2171,7 @@ Kurallar:
                 const w = await fetch(url, { method: 'PUT', headers: bas({ Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }), body: JSON.stringify({ message: 'Öğrenen eşleştirme güncellendi (' + ogrenmeOku().length + ' kayıt)', content: btoa(bin), ...(sha ? { sha } : {}) }) });
                 if (w.status === 409 || w.status === 422) continue; // arada değişti: yeniden oku-birleştir
                 if (!w.ok) throw new Error('ogrenme.json yazılamadı (' + w.status + ')');
-                ogrenmeDurum('✅ GitHub ile senkronlandı (' + ogrenmeOku().length + ' öğrenilmiş eşleştirme).'); return true;
+                ogrenmeDurum('GitHub ile senkronlandı (' + ogrenmeOku().length + ' öğrenilmiş eşleştirme).'); return true;
             }
             throw new Error('Çakışma çözülemedi; biraz sonra tekrar deneyin.');
         } catch (e) { ogrenmeDurum('Senkron hatası: ' + e.message, true); return false; }
@@ -2388,16 +2181,14 @@ Kurallar:
     async function ogrenmeSenkronDugme() {
         let { repo, tok } = ogrenmeGhBilgi();
         if (!tok) {
-            const t = prompt('GitHub token (yalnız bu depo için, "Contents: Read and write" izinli). Bu cihazda saklanır, başka yere gönderilmez:');
-            if (!t) return;
-            try { localStorage.setItem('gh_token', t.trim()); if (repo) localStorage.setItem('gh_repo', repo); } catch (e) { /* */ }
+            alert('⚠ Senkron için önce Ayarlar → GitHub bağlantısı bölümüne token girin.'); ogrenmeDurum('Token kayıtlı değil.', true); return;
         }
         ogrenmeDurum('Senkronlanıyor…'); await ogrenmeSenkron(false);
     }
     // ---- Ayarlar: GitHub bağlantısı (repo + token) kaydet/doğrula
     function ghTikGoster(durum, metin) {
         const t = document.getElementById('ghTik'), m = document.getElementById('ghDurumMetin');
-        if (t) t.innerHTML = durum === 'ok' ? '<span style="color:#16a34a;font-size:1.1rem;" title="Doğrulandı">✔</span>' : durum === 'hata' ? '<span style="color:#dc2626;font-size:1.1rem;">✖</span>' : '';
+        if (t) t.innerHTML = durum === 'ok' ? '<span style="color:#16a34a;font-size:1.1rem;" title="Doğrulandı"><i class="ik ik-onay"></i></span>' : durum === 'hata' ? '<span style="color:#dc2626;font-size:1.1rem;"><i class="ik ik-kapat"></i></span>' : '';
         if (m) { m.textContent = metin || ''; m.style.color = durum === 'ok' ? '#16a34a' : durum === 'hata' ? '#dc2626' : 'var(--text-muted)'; }
     }
     async function ghDogrula(repo, tok) {
@@ -2468,11 +2259,10 @@ Kurallar:
                 alternatives: [secilen].concat(uniq.filter(p => p.dayanak !== secilen.dayanak)).slice(0, ALT_COUNT).map(x => ({ ...x })), altIdx: 0 };
             islenen++;
         }
-        if (!islenen) { alert('Hiçbir ihlal eşleşmedi. Önce ihlallere mevzuat etiketi atayın (ve istenirse şelale kutusuna anahtar kelime yazın).'); return; }
+        if (!islenen) { alert('⚠ Hiçbir ihlal eşleşmedi. Önce 2. adımda ihlallere mevzuat seçin.'); return; }
         renderFinalReport();
-        let not = `✅ ${islenen} ihlal eşleştirildi (AI kullanılmadı).`;
-        if (mevzuatsiz.length) not += `\n⚠ Mevzuat etiketi olmadığı için atlanan: ${mevzuatsiz.join(', ')}`;
-        if (kelimesiz.length) not += `\nℹ Anahtar kelime yazılmadığı için ihlal metninden kelime alınan: ${kelimesiz.join(', ')}`;
+        let not = `✅ ${islenen} ihlal eşleştirildi.`;
+        if (mevzuatsiz.length) not += `\n⚠ Mevzuat seçilmediği için atlanan ihlaller: ${mevzuatsiz.join(', ')}`;
         if (bulunamayan.length) not += `\n⚠ Eşleşme bulunamayan: ${bulunamayan.join(', ')}`;
         alert(not);
         switchTab('tab3');
@@ -2480,7 +2270,7 @@ Kurallar:
 
     async function runBulkAISearch() {
         if (apiKeys.length === 0 && geminiApiKeys.length === 0) { 
-            alert("Lütfen ayarlar menüsünden API Key ekleyin."); 
+            alert("⚠ Yapay zekâ için önce Ayarlar'dan API key ekleyin."); 
             return; 
         }
         
@@ -2494,13 +2284,13 @@ Kurallar:
                 bulkData.push({
                     vIndex: i,
                     ihlal: violationsArray[i].text,
-                    mevzuatlar: checkedBoxes.map(cb => ({ value: cb.value, name: cb.nextElementSibling.innerText }))
+                    mevzuatlar: checkedBoxes.map(cb => ({ value: cb.value, name: kutuMevAdi(cb) }))
                 });
             }
         }
         
         if(bulkData.length === 0) { 
-            alert("Toplu arama yapabilmek için en az bir ihlale mevzuat etiketi atamalısınız!"); 
+            alert("⚠ Önce 2. adımda en az bir ihlale mevzuat seçin."); 
             return; 
         }
 
@@ -2511,7 +2301,7 @@ Kurallar:
         const loadingContainer = document.createElement('div');
         loadingContainer.style.marginTop = '10px';
         loadingContainer.style.padding = '15px';
-        loadingContainer.style.background = 'rgba(79,70,229,0.05)';
+        loadingContainer.style.background = 'var(--soft)';
         loadingContainer.style.borderRadius = '8px';
         loadingContainer.style.border = '1px solid var(--primary)';
         
@@ -2541,7 +2331,7 @@ Kurallar:
         loadingContainer.appendChild(progressBarContainer);
         
         btnBulk.parentNode.insertBefore(loadingContainer, btnBulk.nextSibling);
-        btnBulk.innerHTML = `⏳ 3'lü Dağıtıcı Analiz Başladı...`;
+        btnBulk.innerHTML = `<i class="ik ik-bekle"></i> Eşleştiriliyor…`;
 
         const BATCH_SIZE = 4; 
         let processedCount = 0;
@@ -2753,9 +2543,9 @@ ${JSON.stringify(candidatePayload)}`;
             renderFinalReport();
             
             if(hasError) {
-                alert("⚠️ Sistem AI kotalarından dolayı bazı maddelerde zorlandı, ancak ÇÖKMEDİ! Sorun yaşanan ihlaller temel TF-IDF ile eşleştirilerek rapora eklendi.");
+                alert("⚠️ Yapay zekâ kotası bazı ihlallerde yetmedi. Bu ihlaller kelime benzerliğiyle eşleştirildi; raporda kontrol edin.");
             } else {
-                alert("✅ 3'lü Dağıtıcı sistemle eşleştirme başarıyla tamamlandı! Nihai Rapor sekmesine yönlendiriliyorsunuz.");
+                alert("✅ Eşleştirme tamamlandı.");
             }
             switchTab('tab3');
 
@@ -2782,11 +2572,11 @@ ${JSON.stringify(candidatePayload)}`;
     // ŞEFFAF YAPAY ZEKA VE ORTAK ŞELALE (TEKİL KULLANIM)
     // ==========================================
     async function runAISearch(vIndex) {
-        if (apiKeys.length === 0 && geminiApiKeys.length === 0) { alert("Lütfen ayarlar menüsünden API Key ekleyin."); return; }
+        if (apiKeys.length === 0 && geminiApiKeys.length === 0) { alert("⚠ Yapay zekâ için önce Ayarlar'dan API key ekleyin."); return; }
         const checkedBoxes = Array.from(document.querySelectorAll(`#mevList_${vIndex} input[type="checkbox"]:checked`));
-        if (checkedBoxes.length === 0) { alert("Mevzuat seçmediniz!"); return; }
+        if (checkedBoxes.length === 0) { alert("⚠ Önce mevzuat seçin."); return; }
 
-        const selectedNames = checkedBoxes.map(cb => cb.nextElementSibling.innerText).join(", ");
+        const selectedNames = checkedBoxes.map(kutuMevAdi).join(", ");
         const btnGen = document.getElementById(`btnHyde_${vIndex}`);
         const loadingEl = document.getElementById(`loading_${vIndex}`);
         const optionsContainer = document.getElementById(`optionsContainer_${vIndex}`);
@@ -2794,7 +2584,7 @@ ${JSON.stringify(candidatePayload)}`;
         btnGen.disabled = true; loadingEl.style.display = 'flex'; optionsContainer.style.display = 'none';
 
         try {
-            loadingEl.innerHTML = `⏳ AI, seçilen ${checkedBoxes.length} mevzuatı analiz ediyor...`;
+            loadingEl.innerHTML = `<i class="ik ik-bekle"></i> AI, seçilen ${checkedBoxes.length} mevzuatı analiz ediyor...`;
             
             let userKw = ilkKw(violationsArray[vIndex].userKeyword);
             let kwRule = userKw ? `\nÖZEL KURAL: Kullanıcı bu ihlal için "${userKw}" anahtar kelimesini kilit olarak belirlemiştir. arama_kelimeleri dizisinin İLK ELEMANI KESİNLİKLE "${userKw}" olmalıdır!` : "";
@@ -2828,10 +2618,10 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
 
             const parsedJSON = safeParseJSON(data.choices[0].message.content);
             
-            loadingEl.innerHTML = `⚡ Bulunan odak kelimelerle Şelale ve TF-IDF algoritması çalıştırılıyor...`;
+            loadingEl.innerHTML = `<i class="ik ik-simsek"></i> Bulunan odak kelimelerle Şelale ve TF-IDF algoritması çalıştırılıyor...`;
 
             let optimumMev = parsedJSON.optimum_mevzuat || "Belirlenemedi";
-            let aiRawHtml = `<details class="ai-details" open><summary>🤖 AI Analizi (Seçili ${checkedBoxes.length} Mevzuat) - Optimum: ${optimumMev}</summary><div style="margin-top:10px; font-size:0.8rem;">`;
+            let aiRawHtml = `<details class="ai-details" open><summary><i class="ik ik-parilti"></i> AI Analizi (Seçili ${checkedBoxes.length} Mevzuat) - Optimum: ${optimumMev}</summary><div style="margin-top:10px; font-size:0.8rem;">`;
             
             let allMatchedChunks = [];
 
@@ -2845,7 +2635,7 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
                         if (!queryTokens.includes(normKw)) queryTokens.unshift(normKw);
                     }
 
-                    let targetMevIdx = checkedBoxes.findIndex(cb => cb.nextElementSibling.innerText === item.mevzuat_adi);
+                    let targetMevIdx = checkedBoxes.findIndex(cb => kutuMevAdi(cb) === item.mevzuat_adi);
                     let hintHtml = "";
 
                     if(targetMevIdx !== -1) {
@@ -2872,7 +2662,7 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
                         <div style="margin: 5px 0; padding: 6px 10px; background: var(--card-bg); border: 1px solid var(--border); border-radius: 6px; font-style: italic; color: var(--text-muted);">
                             "${item.hukum_metni}"
                         </div>
-                        <span style="color:var(--success); font-weight:800;">🔑 Kelimeler: [ ${queryTokens.join(' | ')} ]</span>${hintHtml}
+                        <span style="color:var(--success); font-weight:800;"><i class="ik ik-anahtar"></i> Kelimeler: [ ${queryTokens.join(' | ')} ]</span>${hintHtml}
                     </div>`;
                 });
             }
@@ -2893,7 +2683,7 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
             uniqueResults = adayIyilestir(violationsArray[vIndex].text, uniqueResults, null);
             let finalResults = uniqueResults.slice(0, 10);
             if (finalResults.length > 1) {
-                loadingEl.innerHTML = `🤖 Bulunan en iyi ${finalResults.length} madde AI tarafından sıralanıyor...`;
+                loadingEl.innerHTML = `<i class="ik ik-parilti"></i> Bulunan en iyi ${finalResults.length} madde AI tarafından sıralanıyor...`;
                 try {
                     let candidatesText = finalResults.map((item, idx) => `ID [${idx}]: ${item.metin} (${item.dayanak})`).join('\n\n');
                     let rankPrompt = `Sen baş denetçisin. Aşağıdaki İHLAL metni için, listelenen ve ID numaraları verilen mevzuat hükümlerini ihlalle en çok ilişkili olandan en az ilişkili olana doğru sırala.
@@ -2939,10 +2729,10 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
     // ==========================================
     function runManualSearch(vIndex) {
         const checkedBoxes = Array.from(document.querySelectorAll(`#mevList_${vIndex} input[type="checkbox"]:checked`));
-        if (checkedBoxes.length === 0) { alert("Mevzuat seçmediniz!"); return; }
+        if (checkedBoxes.length === 0) { alert("⚠ Önce mevzuat seçin."); return; }
 
         let manualInput = document.getElementById(`manualKw_${vIndex}`).value.trim();
-        if (!manualInput) { alert("Kelime girin!"); return; }
+        if (!manualInput) { alert("⚠ Aranacak kelimeyi yazın."); return; }
 
         let rawTokens = manualInput.split(/[,;]+/).map(t => t.trim()).filter(t => t.length > 0);
         let queryTokens = [];
@@ -2957,7 +2747,7 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
         let matchedChunks = cascadeResult.matchedChunks;
         let successfulAttempts = cascadeResult.successfulAttempts;
 
-        let statusHtml = `✍️ <b>Aranan:</b> [ ${queryTokens.join(" | ")} ]`;
+        let statusHtml = `<i class="ik ik-kalem"></i> <b>Aranan:</b> [ ${queryTokens.join(" | ")} ]`;
         if (successfulAttempts.length > 0) {
             let comboStrings = successfulAttempts.map(arr => `[${arr.join(" ")}]`).join(", ");
             statusHtml += `<br><span style="color:var(--success); font-size:0.75rem;">(10'a Tamamlama Zinciri: <b>${comboStrings}</b>)</span>`;
@@ -2972,7 +2762,7 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
     function renderResults(vIndex, resultsArr) {
         const optionsListEl = document.getElementById(`optionsList_${vIndex}`);
         if (resultsArr.length === 0) { 
-            optionsListEl.innerHTML = `<div style="color:var(--danger); font-weight:800; padding:15px; background:rgba(239,68,68,0.1); border-radius:8px; text-align:center;">⚠️ Eşleşen madde bulunamadı. Lütfen daha az veya farklı kelimeler deneyin.</div>`; 
+            optionsListEl.innerHTML = `<div class="bos-durum">Eşleşen madde bulunamadı. Daha az ya da farklı kelime deneyin.</div>`; 
             return; 
         }
         
@@ -2981,22 +2771,22 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
         
         let html = ''; 
         topResults.forEach((res, idx) => {
-            let scoreTag = res.tfIdfScore ? `<span class="tfidf-score" title="TF-IDF Puanı">🎯 ${res.tfIdfScore.toFixed(2)}</span>` : '';
-            
             let displayDayanak = res.dayanak;
             displayDayanak = altAtifBicimle(displayDayanak);
 
             html += `
-            <div class="option-card" style="position: relative;">
+            <div class="option-card">
                 <input type="radio" name="opt_${vIndex}" id="opt_${vIndex}_${idx}" value="${idx}">
-                <label for="opt_${vIndex}_${idx}" ondblclick="addSpecificToReport(${vIndex}, ${idx})" style="padding-bottom:45px;">
-                    <div class="option-title">Seçenek ${idx + 1} ${scoreTag} <span class="dbl-click-hint">🖱️ Çift Tıkla</span></div>
-                    <div class="option-text">${res.metin}</div>
+                <label for="opt_${vIndex}_${idx}" ondblclick="addSpecificToReport(${vIndex}, ${idx})">
+                    ${res.ustBaslik ? `<div class="option-title">${escapeHTML(res.ustBaslik)}</div>` : ''}
+                    <div class="option-text">${escapeHTML(res.metin)}</div>
                     <div class="option-citation">${displayDayanak}</div>
                 </label>
-                <span style="position:absolute; top:8px; right:10px; z-index:10;">${kaynakDugme('gitSecenek(' + vIndex + ',' + idx + ')')}</span>
-                <button type="button" class="btn btn-secondary btn-sm" style="position:absolute; bottom:12px; right:15px; z-index:10; background: var(--secondary);" onclick="openJsonBrowser(${vIndex}, ${idx})">📖 Mevzuatta Gezin ve Seç</button>
-                <button type="button" class="btn btn-sm" style="position:absolute; bottom:12px; left:15px; z-index:10; background: var(--success, #10b981); color:#fff;" onclick="addSpecificToReport(${vIndex}, ${idx})">✅ Bunu Kullan</button>
+                <div class="option-eylem">
+                    <button type="button" class="btn btn-primary btn-sm" onclick="addSpecificToReport(${vIndex}, ${idx})">Bunu kullan</button>
+                    <button type="button" class="btn-yazi" onclick="openJsonBrowser(${vIndex}, ${idx})">Mevzuatta gez</button>
+                    <button type="button" class="btn-yazi" onclick="gitSecenek(${vIndex},${idx})">Okuyucuda aç</button>
+                </div>
             </div>`;
         });
         optionsListEl.innerHTML = html;
@@ -3014,7 +2804,7 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
         if(currentSlideIndex < violationsArray.length - 1) {
             setTimeout(() => changeSlide(1), 400); 
         } else {
-            alert("✅ Tüm ihlaller eşleştirildi! Nihai Rapor sekmesinden raporunuzu alabilirsiniz.");
+            alert("✅ Son ihlal de eşleştirildi. Rapor hazır.");
         }
     }
 
@@ -3034,6 +2824,7 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
         if(field === 'violation') finalReportData[vIndex].violation.editedTextHtml = val;
         if(field === 'hukum') finalReportData[vIndex].selectedData.editedMetinHtml = val;
         if(field === 'dayanak') finalReportData[vIndex].selectedData.editedDayanakHtml = val;
+        if (window.kayitIste) kayitIste();
     };
 
     // ==========================================
@@ -3050,7 +2841,7 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
         document.getElementById('altPanelBody').appendChild(slide);
         slide.classList.add('active');
         altPanelState = { vIndex: vIndex, slide: slide, ph: ph };
-        document.getElementById('altPanelTitle').innerText = '🔍 Alternatif Dayanak Ara · İhlal ' + (violationsArray[vIndex] ? violationsArray[vIndex].number : (vIndex + 1));
+        document.getElementById('altPanelTitle').innerText = 'Dayanağı değiştir · İhlal ' + (violationsArray[vIndex] ? violationsArray[vIndex].number : (vIndex + 1));
         document.getElementById('altPanelModal').style.display = 'flex';
         document.getElementById('altPanelBody').scrollTop = 0;
         setTimeout(() => { const kw = document.getElementById('manualKw_' + vIndex); if (kw) kw.focus(); }, 60);
@@ -3068,7 +2859,7 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
         if (!missing.length) return '';
         return `<details class="no-export" style="margin-top:14px; border:1px dashed var(--border); border-radius:8px; padding:8px 12px;">
             <summary style="cursor:pointer; font-weight:700; font-size:0.85rem; color:var(--text-muted);">Rapora eklenmemiş ihlaller (${missing.length})</summary>
-            ${missing.map(i => `<div style="display:flex; gap:8px; align-items:center; justify-content:space-between; padding:6px 0; border-top:1px solid var(--border); font-size:0.85rem;"><span>${escapeHTML(violationsArray[i].number + ' ' + violationsArray[i].text)}</span><button type="button" class="btn btn-sm" style="flex-shrink:0; background:var(--primary); color:#fff; padding:4px 10px; font-size:0.75rem;" onclick="openAltPanel(${i})">🔍 Alternatif Ara</button></div>`).join('')}
+            ${missing.map(i => `<div style="display:flex; gap:8px; align-items:center; justify-content:space-between; padding:6px 0; border-top:1px solid var(--border); font-size:0.85rem;"><span>${escapeHTML(violationsArray[i].number + ' ' + violationsArray[i].text)}</span><button type="button" class="btn btn-sm" style="flex-shrink:0; background:var(--primary-bg);color:#fff; padding:4px 10px; font-size:0.75rem;" onclick="openAltPanel(${i})"><i class="ik ik-ara"></i> Alternatif Ara</button></div>`).join('')}
         </details>`;
     }
 
@@ -3078,41 +2869,31 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
         let sh = /KANUNU$/i.test(mev) ? ((mev.match(/^\d+/) || [''])[0] + ' s. Kanun') : mev.replace(/\s+(ile ilgili\s+)?(Hakkında\s+)?(Yönetmeliği?|Kanunu)$/i, '');
         if (sh.length > 30) sh = sh.slice(0, 30).replace(/\s+\S*$/, '') + '…';
         const d = a.dayanak.replace(/\)$/, ''), son = d.split(', ').slice(-1)[0], ek = (d.match(/, (EK-[IVX\d]+[A-Z]?)(?:, Madde: (.+))?$/i) || []);
-        return `${toTitleCaseTR(sh)} · ${ek[1] ? ek[1] + (ek[2] ? ' m.' + ek[2] : '') : son.replace(/Madde: /, 'm.')}`;
+        return `${toTitleCaseTR(sh).replace(/ (Ve|İle|Veya)…$/, '…')} · ${ek[1] ? ek[1] + (ek[2] ? ' m.' + ek[2] : '') : son.replace(/Madde: /, 'm.')}`;
     }
     function pickAlternative(k, i) {
         const d = finalReportData[k]; if (!d || !d.alternatives || !d.alternatives[i]) return;
         d.altIdx = i; d.selectedData = {...d.alternatives[i], editedMetinHtml: null, editedDayanakHtml: null, elleSecildi: true};
         renderFinalReport();
     }
+    const GUVEN_METIN = { orta: 'Gözden geçirin', dusuk: 'Zayıf eşleşme, kontrol edin' };
     function renderFinalReport() {
-        const finalReportEl = document.getElementById('finalReport'); 
-        finalReportEl.innerHTML = ''; 
+        const el = document.getElementById('finalReport');
         const keys = Object.keys(finalReportData).sort((a,b) => Number(a) - Number(b));
-        if(keys.length === 0) { finalReportEl.innerHTML = '<div style="color: var(--text-muted); font-style: italic; text-align: center; margin-top: 30px;">Henüz madde eklenmedi.</div>' + renderUnmatchedBlock(); return; }
-        
-        keys.forEach(k => {
-            const { selectedData, violation } = finalReportData[k];
-            
-            let dayanakHTML = selectedData.editedDayanakHtml;
-            if (!dayanakHTML) {
-                let tcDayanak = toTitleCaseTR(selectedData.dayanak);
-                dayanakHTML = altAtifBicimle(tcDayanak);
-            }
-
-            let metinHTML = selectedData.editedMetinHtml || escapeHTML(selectedData.metin);
-            
-            let rawViolText = violation.number + " " + violation.text;
-            let violHTML = violation.editedTextHtml || escapeHTML(rawViolText);
-
-            let textTokens = getCleanTokens(selectedData.metin).slice(0, 6).join(', ');
-            let mevName = mevzuatDB[selectedData.mevIdx] ? mevzuatDB[selectedData.mevIdx].mevzuat_adi : "";
-            let safeSearchQuery = `FUZZY:${textTokens} ; ${mevName}`;
-            
-            let reportHTML = `
-            <div class="report-item">
-                <button class="btn-remove-item no-export" onclick="removeReportItem(${k})" title="Bu maddeyi sil">✖</button>
-                
+        if (keys.length === 0) {
+            el.innerHTML = violationsArray.length ? '<div class="bos-durum no-export">Henüz madde eklenmedi.</div>' + renderUnmatchedBlock()
+                : '<div class="bos-durum no-export"><p>Rapor boş. İhlalleri yapıştırıp mevzuatla eşleştirince burada oluşur.</p><button class="btn btn-primary" onclick="yeniInceleme()">İhlal yapıştır</button></div>';
+            if (window.raporArayuzu) raporArayuzu(); if (window.kayitIste) kayitIste(); return;
+        }
+        el.innerHTML = keys.map(k => {
+            const fr = finalReportData[k], { selectedData, violation } = fr;
+            const dayanakHTML = selectedData.editedDayanakHtml || altAtifBicimle(toTitleCaseTR(selectedData.dayanak));
+            const metinHTML = selectedData.editedMetinHtml || escapeHTML(selectedData.metin);
+            const violHTML = violation.editedTextHtml || escapeHTML(violation.number + " " + violation.text);
+            const guven = eslesmeGuveni(violation.text, selectedData), og = ogrenmeDurumu(k);
+            const alt = (fr.alternatives || []).length > 1 ? fr.alternatives.map((a, i) => `<button type="button" class="oneri${a.dayanak === selectedData.dayanak ? ' on' : ''}" onclick="pickAlternative(${k},${i})" title="${escapeHTML(a.dayanak + ' — ' + String(a.metin).slice(0, 220)).replace(/"/g, '&quot;')}">${escapeHTML(altLabel(a))}</button>`).join('') : '';
+            return `
+            <div class="report-item g-${guven}" id="rapor_${k}">
                 <div contenteditable="true" class="editable-field" onblur="updateReportData(${k}, 'violation', this)" style="margin: 0 0 8px 0; font-weight: bold;" title="Düzenlemek için tıklayın">${violHTML}</div>
                 
                 <div contenteditable="true" class="editable-field hukum-box" onblur="updateReportData(${k}, 'hukum', this)" style="margin: 0 0 8px 0; font-style: italic;" title="Düzenlemek için tıklayın">${metinHTML}</div>
@@ -3120,21 +2901,34 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
                 ${typeof renderPeriyodikTablo === 'function' ? renderPeriyodikTablo(k) : ''}
                 <div contenteditable="true" class="editable-field" onblur="updateReportData(${k}, 'dayanak', this)" style="margin: 0 0 8px 0; font-weight: bold;" title="Düzenlemek için tıklayın">${dayanakHTML}</div>
                 
-                ${(finalReportData[k].alternatives && finalReportData[k].alternatives.length > 1) ? `<div class="no-export" style="margin:8px 0; display:flex; flex-wrap:wrap; gap:6px; align-items:center; font-size:0.8rem;"><span style="color:var(--text-muted)">Öneriler:</span>${finalReportData[k].alternatives.map((a, ai) => `<button type="button" class="btn btn-sm" title="${escapeHTML((a.metin || '').slice(0, 220))}" style="padding:3px 9px; font-size:0.75rem; border:1px solid var(--primary); ${ai === finalReportData[k].altIdx ? 'background:var(--primary); color:#fff;' : 'background:transparent; color:var(--primary);'}" onclick="pickAlternative(${k}, ${ai})">${ai + 1}. ${escapeHTML(altLabel(a))}${ai === 0 ? ' ★' : ''}</button>`).join('')}</div>` : ''}
-                <div class="no-export" style="margin-top: 8px;">
-                    <button class="btn btn-sm" style="background:var(--secondary); color:white; padding:4px 10px; font-size:0.75rem;" onclick="openZipSearchModal('${safeSearchQuery}')">🔍 Arşivde Gör & Kopyala</button>
-                    <button class="btn btn-sm" style="background:var(--primary); color:white; padding:4px 10px; font-size:0.75rem; margin-left: 5px;" onclick="openJsonBrowserFromReport(${k})">🔄 Farklı Madde Seç</button>
-                    <button class="btn btn-sm" style="background:var(--success, #10b981); color:white; padding:4px 10px; font-size:0.75rem; margin-left: 5px;" onclick="openAltPanel(${k})" title="Mevzuat seçip şelale veya AI ile alternatif ara">🔍 Alternatif Ara</button>
-                    <button class="btn btn-sm" style="background:${ogrenmeDurumu(k) === 1 ? '#7c3aed' : 'transparent'}; color:${ogrenmeDurumu(k) === 1 ? '#fff' : '#7c3aed'}; border:1px solid #7c3aed; padding:4px 10px; font-size:0.75rem; margin-left: 5px;" onclick="ogrenBu(${k})" title="Bu ihlal türü için seçtiğiniz hükmü, kutulardaki düzenlemelerle (birleştirilmiş metin/dayanak dahil) hatırla; sonraki benzer ihlallerde öncelik ver (öğrenilmişken tekrar tıklayınca siler)">${['🧠 Bunu öğren', '🧠 Öğrenildi ✓', '🧠 Düzenlemeyi güncelle'][ogrenmeDurumu(k)]}</button>
+                <div class="no-export ri-cubuk">
+                    ${guven !== 'yuksek' ? `<span class="ri-guven"><i class="ik ik-uyari"></i> ${GUVEN_METIN[guven]}</span>` : ''}
+                    ${alt ? `<span class="ri-oneriler"><span class="soluk">Öneriler</span>${alt}</span>` : ''}
+                    <span class="ri-eylem">
+                        <button type="button" class="btn btn-secondary btn-sm" onclick="openAltPanel(${k})">Değiştir</button>
+                        <button type="button" class="simge-btn kucuk${og === 1 ? ' ogrenildi' : ''}" aria-label="Diğer işlemler" title="${og === 1 ? 'Öğrenildi · diğer işlemler' : 'Diğer işlemler'}" onclick="maddeMenu(this, ${k})"><i class="ik ik-${og === 1 ? 'beyin' : 'uc'}"></i></button>
+                    </span>
                 </div>
             </div>`;
-            finalReportEl.innerHTML += reportHTML;
-        });
-        finalReportEl.insertAdjacentHTML('beforeend', renderUnmatchedBlock());
+        }).join('') + renderUnmatchedBlock();
+        if (window.raporArayuzu) raporArayuzu();
+        if (window.kayitIste) kayitIste();
+    }
+    // Hükmü arşivde (tüm geçtiği yerlerle) göster
+    function arsivdeGoster(k) {
+        const sd = finalReportData[k].selectedData;
+        openZipSearchModal(`FUZZY:${getCleanTokens(sd.metin).slice(0, 6).join(', ')} ; ${mevzuatDB[sd.mevIdx] ? mevzuatDB[sd.mevIdx].mevzuat_adi : ''}`);
     }
 
-    function removeReportItem(vIndex) { delete finalReportData[vIndex]; renderFinalReport(); }
-    function clearReport() { if(confirm("Rapor silinecek?")) { finalReportData = {}; renderFinalReport(); } }
+    function removeReportItem(vIndex) {
+        const eski = finalReportData[vIndex]; delete finalReportData[vIndex]; renderFinalReport();
+        bildir('İhlal rapordan çıkarıldı.', { eylem: 'Geri al', yap: () => { finalReportData[vIndex] = eski; renderFinalReport(); } });
+    }
+    function clearReport() {
+        if (!Object.keys(finalReportData).length) return;
+        const eski = finalReportData; finalReportData = {}; renderFinalReport();
+        bildir('Rapor temizlendi.', { eylem: 'Geri al', yap: () => { finalReportData = eski; renderFinalReport(); } });
+    }
     
     function copyFinalReport() { 
         const reportEl = document.getElementById('finalReport').cloneNode(true); 
@@ -3146,42 +2940,22 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
         const html = reportEl.innerHTML;
         const text = reportEl.innerText.trim(); 
         
-        if(!text || text.includes("Henüz madde")) { alert("Rapor boş!"); return; } 
+        if(!text) { alert("Rapor boş."); return; } 
         
         try {
             const clipboardItem = new ClipboardItem({
                 "text/html": new Blob([html], { type: "text/html" }),
                 "text/plain": new Blob([text], { type: "text/plain" })
             });
-            navigator.clipboard.write([clipboardItem]).then(() => alert("Biçimlendirmeyle Kopyalandı!")).catch(err => {
-                navigator.clipboard.writeText(text).then(() => alert("Metin olarak kopyalandı (Tarayıcınız zengin metin desteklemiyor)."));
+            navigator.clipboard.write([clipboardItem]).then(() => alert("✅ Rapor biçimiyle kopyalandı.")).catch(err => {
+                navigator.clipboard.writeText(text).then(() => alert("✅ Düz metin olarak kopyalandı; tarayıcınız biçimli kopyalamayı desteklemiyor."));
             });
         } catch (e) {
-            navigator.clipboard.writeText(text).then(() => alert("Metin olarak kopyalandı."));
+            navigator.clipboard.writeText(text).then(() => alert("✅ Düz metin olarak kopyalandı."));
         }
     }
 
-    function downloadWordReport() {
-        const reportEl = document.getElementById('finalReport').cloneNode(true); 
-        const btns = reportEl.querySelectorAll('.no-export'); 
-        btns.forEach(b => b.remove()); 
-        
-        reportEl.querySelectorAll('[contenteditable]').forEach(el => el.removeAttribute('contenteditable'));
-
-        if(reportEl.innerText.includes("Henüz madde")) { alert("Rapor boş!"); return; }
-
-        const header = "<html xmlns:o='urn:schemas-microsoft-com:office:office' xmlns:w='urn:schemas-microsoft-com:office:word' xmlns='http://www.w3.org/TR/REC-html40'><head><meta charset='utf-8'><title>İSG Denetim Raporu</title></head><body>";
-        const footer = "</body></html>";
-        const sourceHTML = header + reportEl.innerHTML + footer;
-        
-        const source = 'data:application/vnd.ms-word;charset=utf-8,' + encodeURIComponent(sourceHTML);
-        const fileDownload = document.createElement("a");
-        document.body.appendChild(fileDownload);
-        fileDownload.href = source;
-        fileDownload.download = 'ISG_Denetim_Raporu.doc';
-        fileDownload.click();
-        document.body.removeChild(fileDownload);
-    }
+    function downloadWordReport() { raporuWordeAktar(); }
     
     // ==========================================
     // ORİJİNAL ARŞİV ARAMA (ZIP)
@@ -3358,14 +3132,14 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
     // YENİ JENERASYON JSON GEZGİNİ (TÜM VERİTABANI ARAMA)
     // ==========================================
     // "mevzuat.gov.tr'de aç" düğmeleri
-    function kaynakDugme(onclick) { return `<button type="button" class="btn btn-sm" style="flex-shrink:0; padding:2px 8px; font-size:0.72rem; background:#0f766e; color:#fff;" onclick="event.preventDefault(); event.stopPropagation(); ${onclick}" title="Resmî metni mevzuat.gov.tr'de açılır pencerede açar ve bu hükme kaydırmaya çalışır">🌐 mevzuat.gov.tr</button>`; }
+    function kaynakDugme(onclick) { return `<button type="button" class="btn-yazi" onclick="event.preventDefault(); event.stopPropagation(); ${onclick}" title="Mevzuat Okuyucu'da bu maddeyi açar"><i class="ik ik-kitap"></i> Okuyucuda aç</button>`; }
     function gitChunk(i) { const c = provisionChunksCache[i]; if (c) mevzuatKaynaginaGit((mevzuatDB[c.mevIdx] || {}).mevzuat_adi, c.metin); }
     function gitSecenek(v, idx) { const c = (window['currentOptions_' + v] || [])[idx]; if (c) mevzuatKaynaginaGit((mevzuatDB[c.mevIdx] || {}).mevzuat_adi, c.metin); }
     function gitArama(i) { const m = GLOBAL_MATCHES[i]; if (m) mevzuatKaynaginaGit(m.mevzuatAdi, m.snippet); }
     function kopyalaChunk(i, btn) {
         const c = provisionChunksCache[i]; if (!c) return;
         const txt = c.dayanak + '\n' + c.metin;
-        const bitti = () => { if (btn) { const o = btn.textContent; btn.textContent = '✔ Kopyalandı'; setTimeout(() => btn.textContent = o, 1200); } };
+        const bitti = () => { if (btn) { const o = btn.textContent; btn.textContent = 'Kopyalandı'; setTimeout(() => btn.textContent = o, 1200); } };
         if (navigator.clipboard && navigator.clipboard.writeText) navigator.clipboard.writeText(txt).then(bitti, () => { /* izin yok */ });
         else { const ta = document.createElement('textarea'); ta.value = txt; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); bitti(); } catch (e) { /* */ } ta.remove(); }
     }
@@ -3420,7 +3194,7 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
         
         let queryTokens = searchTerm ? tightNormalize(searchTerm).split(' ').filter(t=>t.length>0) : [];
 
-        let titlePrefix = searchAll ? "📚 Tüm Mevzuatlarda Arama" : "📄 Mevcut Mevzuatta Arama";
+        let titlePrefix = searchAll ? "Tüm mevzuatlarda arama" : "Bu mevzuatta arama";
         document.getElementById('jsonBrowseTitle').innerText = searchAll ? "Tüm Veritabanı" : (mevzuatDB[currentBrowseMevIdx] ? mevzuatDB[currentBrowseMevIdx].mevzuat_adi : "Mevzuat");
 
         let html = `<div class="zip-info-card" style="position:sticky; top:0; z-index:10; margin-top:-20px; padding:15px; margin-bottom:15px; border-bottom:1px solid var(--border); border-radius:0 0 8px 8px; box-shadow:0 4px 6px -1px rgba(0,0,0,0.1);">
@@ -3450,7 +3224,7 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
             }
 
             let isTarget = chunk.dayanak === currentBrowseTargetDayanak;
-            let bgClass = isTarget ? 'background: #e0e7ff; border-left: 4px solid var(--primary); box-shadow: 0 4px 6px rgba(0,0,0,0.1); transform: scale(1.02); z-index: 1;' : 'background: var(--card-bg); border: 1px solid var(--border);';
+            let bgClass = isTarget ? 'background: var(--soft); border-left: 4px solid var(--primary); box-shadow: 0 4px 6px rgba(0,0,0,0.1); transform: scale(1.02); z-index: 1;' : 'background: var(--card-bg); border: 1px solid var(--border);';
             let idStr = isTarget ? 'id="jsonBrowseTarget"' : '';
 
             let displayDayanak = chunk.dayanak;
@@ -3470,7 +3244,7 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
 
             html += `<div ${idStr} style="padding: 12px; margin-bottom: 8px; border-radius: 8px; cursor: pointer; transition: 0.2s; user-select: text; -webkit-user-select: text; ${bgClass}" class="map-viol-item" onclick="if(!(window.getSelection() && String(window.getSelection()).length)) selectFromBrowser(${currentBrowseVIndex}, ${chunkIdx})">
                 <div style="display:flex; justify-content:space-between; gap:8px; align-items:flex-start;"><div style="font-size: 0.8rem; color: var(--primary); margin-bottom: 4px; font-weight: 800;">${displayDayanak}</div>
-                <button type="button" class="btn btn-sm" style="flex-shrink:0; padding:2px 8px; font-size:0.72rem; background:var(--secondary); color:#fff;" onclick="event.stopPropagation(); kopyalaChunk(${chunkIdx}, this)" title="Dayanak ve metni panoya kopyala">📋 Kopyala</button>${kaynakDugme('gitChunk(' + chunkIdx + ')')}</div>
+                <button type="button" class="btn btn-sm" style="flex-shrink:0; padding:2px 8px; font-size:0.72rem; background:var(--primary-bg);color:#fff;" onclick="event.stopPropagation(); kopyalaChunk(${chunkIdx}, this)" title="Dayanak ve metni panoya kopyala"><i class="ik ik-kopya"></i> Kopyala</button>${kaynakDugme('gitChunk(' + chunkIdx + ')')}</div>
                 <div>${displayMetin}</div>
             </div>`;
             
@@ -3515,7 +3289,7 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
             if(currentSlideIndex < violationsArray.length - 1) {
                 setTimeout(() => changeSlide(1), 400);
             } else {
-                alert("✅ Tüm ihlaller eşleştirildi! Nihai Rapor sekmesinden raporunuzu alabilirsiniz.");
+                alert("✅ Son ihlal de eşleştirildi. Rapor hazır.");
             }
         }
     }
@@ -3534,5 +3308,7 @@ ANAHTAR KELİME (arama_kelimeleri) SEÇİM KURALLARI (ÇOK ÖNEMLİ):
 <script src="./belge.js"></script>
 <script src="./merkez.js"></script>
 <script src="./okuyucu.js"></script>
+<script src="./kayit.js"></script>
+<script src="./arayuz.js"></script>
 </body>
 </html>

@@ -25,7 +25,11 @@
     }
     function girdiler(mev) {
         const L = [];
-        (mev.maddeler || []).forEach(m => L.push({ etiket: 'Madde ' + m.madde_no, satirlar: maddeSatirlari(m), ek: false }));
+        (mev.maddeler || []).forEach(m => {
+            if (m.bolum_baslik) L.push({ etiket: m.bolum_baslik, satirlar: [], baslik: true });
+            const oz = String(m.madde_no).match(/^(Geçici|Ek)\s+(.+)$/);
+            L.push({ etiket: oz ? oz[1] + ' Madde ' + oz[2] : 'Madde ' + m.madde_no, ust: m.ust_baslik || '', satirlar: maddeSatirlari(m), ek: false });
+        });
         (mev.ekler || []).forEach(e => {
             L.push({ etiket: (e.ek_no || 'EK') + (e.baslik ? ' — ' + e.baslik : ''), satirlar: [], ek: true, baslik: true });
             (e.maddeler || []).forEach(m => L.push({ etiket: (e.ek_no || 'EK') + ' · ' + (m.madde_no ? 'Madde ' + m.madde_no : ''), satirlar: maddeSatirlari(m), ek: true }));
@@ -43,7 +47,7 @@
             });
             if (yedek.length) { L.push({ etiket: (pt.ek || 'EK') + ' — Periyodik kontrol tabloları', satirlar: [], ek: true, baslik: true }); yedek.forEach(g => L.push(g)); }
         }
-        L.forEach(g => { if (!g.tablo) g.duz = g.satirlar.map(x => x.t).join('\n'); g.sade = sade(g.duz); });
+        L.forEach(g => { if (!g.tablo) g.duz = g.satirlar.map(x => x.t).join('\n'); g.sade = sade(g.duz); g.sadeTum = g.ust ? sade(g.ust) + '\n' + g.sade : g.sade; });
         return L;
     }
 
@@ -55,57 +59,54 @@
         if (document.getElementById('okOverlay')) return;
         const st = document.createElement('style');
         st.textContent = `
-        #okOverlay{display:none;position:fixed;inset:0;z-index:1400;background:var(--bg);flex-direction:column;}
-        #okOverlay .ok-ust{display:flex;gap:8px;align-items:center;padding:8px 12px;border-bottom:1px solid var(--border);background:var(--header-bg);flex-wrap:wrap;}
-        #okOverlay .ok-ust select{flex:1;min-width:160px;max-width:520px;padding:6px;border:1px solid var(--border);border-radius:8px;background:var(--card-bg);color:var(--text-main);}
-        #okOverlay .ok-btn{padding:5px 10px;font-size:.8rem;border:1px solid var(--border);border-radius:8px;background:var(--card-bg);color:var(--text-main);cursor:pointer;}
-        #okOverlay .ok-btn.pri{background:#0f766e;color:#fff;border-color:#0f766e;}
-        #okOverlay .ok-govde{flex:1;display:flex;min-height:0;}
-        #okOverlay .ok-sol{width:340px;max-width:45vw;border-right:1px solid var(--border);display:flex;flex-direction:column;background:var(--card-bg);min-height:0;}
-        #okOverlay .ok-sekmeler{display:flex;border-bottom:1px solid var(--border);}
-        #okOverlay .ok-sekmeler button{flex:1;padding:7px 4px;border:none;background:none;color:var(--text-muted);cursor:pointer;font-size:.8rem;border-bottom:2px solid transparent;}
-        #okOverlay .ok-sekmeler button.on{color:var(--primary);border-bottom-color:var(--primary);font-weight:600;}
-        #okOverlay .ok-liste{flex:1;overflow:auto;min-height:0;}
-        #okOverlay .ok-it{padding:7px 10px;border-bottom:1px solid var(--border);cursor:pointer;font-size:.8rem;line-height:1.35;}
-        #okOverlay .ok-it:hover{background:rgba(99,102,241,.1);}
-        #okOverlay .ok-it b{color:var(--primary);}
-        #okOverlay .ok-sag{flex:1;overflow:auto;padding:14px 18px;min-width:0;user-select:text;}
-        #okOverlay .ok-m{padding:10px 12px;margin-bottom:10px;border:1px solid var(--border);border-radius:10px;background:var(--card-bg);color:var(--text-main);line-height:1.6;font-size:.92rem;}
-        #okOverlay .ok-m.ek{border-left:4px solid #0f766e;}
-        #okOverlay .ok-mb{display:flex;gap:6px;align-items:center;margin-bottom:4px;font-weight:700;color:var(--primary);}
-        #okOverlay .ok-mb span{flex:1;}
-        #okOverlay .ok-mb button{border:none;background:none;cursor:pointer;font-size:1rem;color:var(--text-muted);}
-        #okOverlay .ok-mb button.on{color:#f59e0b;}
-        #okOverlay .ok-p{margin:3px 0;} #okOverlay .ok-p.g1{margin-left:22px;}
-        #okOverlay mark{background:#fde047;color:#111;border-radius:2px;padding:0 1px;}
-        #okOverlay mark.cur{background:#fb923c;outline:2px solid #ea580c;}
-        #okOverlay .ok-tb{border-collapse:collapse;width:100%;font-size:.85rem;} #okOverlay .ok-tb th{background:var(--primary);color:#fff;text-align:left;padding:6px 8px;position:sticky;top:0;} #okOverlay .ok-tb td{border:1px solid var(--border);padding:6px 8px;vertical-align:top;} #okOverlay .ok-tb tr:nth-child(even) td{background:rgba(99,102,241,.06);}
-        #okOverlay .ok-m.flash{animation:okFlash 1.6s;}
-        @keyframes okFlash{0%,60%{box-shadow:0 0 0 3px #fb923c;}100%{box-shadow:none;}}
-        #okOverlay .ok-gez{display:flex;gap:4px;align-items:center;padding:6px 8px;font-size:.78rem;color:var(--text-muted);border-bottom:1px solid var(--border);flex-wrap:wrap;}
-        @media(max-width:700px){#okOverlay .ok-govde{flex-direction:column;} #okOverlay .ok-sol{width:auto;max-width:none;height:42%;border-right:none;border-bottom:1px solid var(--border);}}`;
+        #okOverlay{display:none;position:fixed;inset:0;z-index:1400;background:var(--bg);flex-direction:column}
+        #okOverlay .ok-ust{display:flex;gap:10px;align-items:center;padding:10px 20px;border-bottom:1px solid var(--border);background:var(--header-bg)}
+        #okOverlay .ok-ad{font-weight:650;white-space:nowrap}#okOverlay .ok-ust select{flex:1;min-width:0;max-width:640px;margin-right:auto}
+        #okOverlay .ok-btn{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:5px 12px;font-size:.9rem;font-weight:600;border:1px solid var(--border);border-radius:8px;background:var(--card-bg);color:var(--text-main);white-space:nowrap}
+        #okOverlay .ok-btn:hover{background:var(--soft);border-color:var(--primary)}#okOverlay .ok-btn.kapa{border-color:transparent;padding:5px 9px;font-size:1.1rem}#okOverlay .listeye{display:none}
+        #okOverlay .ok-govde{flex:1;display:flex;min-height:0}
+        #okOverlay .ok-sol{width:380px;flex:none;border-right:1px solid var(--border);display:flex;flex-direction:column;background:var(--card-bg);min-height:0}
+        #okOverlay .ok-sekmeler{display:flex;border-bottom:1px solid var(--border);padding:0 8px}
+        #okOverlay .ok-sekmeler button{flex:1;display:inline-flex;align-items:center;justify-content:center;gap:6px;padding:12px 4px;border:0;background:none;color:var(--text-muted);font-weight:600;font-size:.9rem;border-bottom:3px solid transparent}
+        #okOverlay .ok-sekmeler button.on{color:var(--primary);border-bottom-color:var(--primary)}
+        #okOverlay .ok-liste{flex:1;overflow:auto;min-height:0}
+        #okOverlay .ok-it{padding:11px 16px;border-bottom:1px solid var(--border);cursor:pointer;font-size:.92rem;line-height:1.4}
+        #okOverlay .ok-it:hover{background:var(--soft)}#okOverlay .ok-it b{font-weight:650}
+        #okOverlay .ok-sag{flex:1;overflow:auto;padding:28px 32px 80px;min-width:0;user-select:text;background:var(--card-bg)}
+        #okOverlay .ok-sag>*{max-width:78ch;margin-inline:auto}#okOverlay .ok-sag>h3{font-size:1rem;font-weight:650;color:var(--text-muted);padding:18px 0 6px}
+        #okOverlay .ok-m{padding:14px 0 18px;border-bottom:1px solid var(--border);line-height:1.65;font-size:1.02rem}
+        #okOverlay .ok-mb{display:flex;gap:4px;align-items:center;margin-bottom:6px;font-weight:650}
+        #okOverlay .ok-mb span{flex:1;color:var(--primary)}#okOverlay .ok-mb em{font-style:normal;color:var(--text-main);margin-left:6px}
+        #okOverlay .ok-mb button{min-width:36px;height:36px;border:0;border-radius:8px;background:none;font-size:1.05rem;color:var(--text-muted)}#okOverlay .ok-mb button:hover{background:var(--soft)}#okOverlay .ok-mb button.on{color:#b57900}
+        #okOverlay .ok-p{margin:4px 0}#okOverlay .ok-p.g1{margin-left:24px}
+        #okOverlay mark.cur{background:#ffb84d}
+        #okOverlay .ok-tb{border-collapse:collapse;width:100%;font-size:.92rem}#okOverlay .ok-tb th{background:var(--bg);text-align:left;padding:8px 10px;border:1px solid var(--border)}#okOverlay .ok-tb td{border:1px solid var(--border);padding:8px 10px;vertical-align:top;white-space:pre-line}
+        #okOverlay .ok-m.flash{animation:okFlash 1.8s}@keyframes okFlash{0%,60%{background:var(--soft);box-shadow:0 0 0 12px var(--soft)}}
+        #okOverlay .ok-gez{display:flex;gap:6px;align-items:center;padding:8px 12px;font-size:.875rem;color:var(--text-muted);border-bottom:1px solid var(--border)}
+        @media(max-width:760px){#okOverlay .ok-ust{flex-wrap:wrap;padding:8px 12px;gap:8px}#okOverlay .ok-ad,#okOverlay .ok-yeni{display:none}#okOverlay .ok-ust select{order:5;flex-basis:100%;max-width:none}#okOverlay .ok-btn.kapa{margin-left:auto}
+         #okOverlay .ok-sol{width:100%;border:0}#okOverlay .ok-sag{display:none;padding:12px 16px 60px}#okOverlay.metin .ok-sol{display:none}#okOverlay.metin .ok-sag{display:block}#okOverlay.metin .listeye{display:inline-flex}#okOverlay .ok-tb{font-size:.82rem}}`;
         document.head.appendChild(st);
         const d = document.createElement('div'); d.id = 'okOverlay';
         d.innerHTML = `
         <div class="ok-ust">
-          <b style="font-size:.95rem;">📖 Mevzuat Okuyucu</b>
+          <button class="ok-btn listeye" onclick="okMetinGoster(false)"><i class="ik ik-sol"></i> Liste</button><b class="ok-ad">Mevzuat Okuyucu</b>
           <select id="okMev" onchange="okMevzuatSec(+this.value)"></select>
-          <button class="ok-btn pri" onclick="okResmiAc()" title="Resmî sayfayı mevzuat.gov.tr'de açılır pencerede açar">🌐 Resmî sayfa</button>
-          <button class="ok-btn pri" onclick="okResmiAc(true)" title="Resmî sayfayı normal sekmede açar: Ctrl+F ile sayfada kelime aranır">🌐 Sekmede aç (Ctrl+F)</button>
-          <button class="ok-btn" onclick="okKapat()">✕ Kapat</button>
+          <button class="ok-btn" onclick="okResmiAc()" title="Resmî sayfayı mevzuat.gov.tr'de açılır pencerede açar"><i class="ik ik-dunya"></i> Resmî sayfa</button>
+          <button class="ok-btn ok-yeni" onclick="okResmiAc(true)" title="Resmî sayfayı normal sekmede açar: Ctrl+F ile sayfada kelime aranır"><i class="ik ik-dunya"></i> Yeni sekmede</button>
+          <button class="ok-btn kapa" onclick="okKapat()" aria-label="Kapat" title="Kapat (Esc)"><i class="ik ik-kapat"></i></button>
         </div>
         <div class="ok-govde">
           <div class="ok-sol">
             <div class="ok-sekmeler">
-              <button id="okSkAra" onclick="okSekme('ara')">🔎 Ara</button>
-              <button id="okSkMadde" onclick="okSekme('madde')">📑 Maddeler</button>
-              <button id="okSkYer" onclick="okSekme('yer')">⭐ Yer imleri</button>
+              <button id="okSkAra" onclick="okSekme('ara')"><i class="ik ik-ara"></i> Ara</button>
+              <button id="okSkMadde" onclick="okSekme('madde')"><i class="ik ik-liste"></i> Maddeler</button>
+              <button id="okSkYer" onclick="okSekme('yer')"><i class="ik ik-yildiz"></i> Yer imleri</button>
             </div>
             <div id="okAraKutu" style="padding:8px;border-bottom:1px solid var(--border);">
               <input id="okAra" type="search" placeholder="kelime1, kelime2 ; mevzuat adı" style="width:100%;padding:7px;border:1px solid var(--border);border-radius:8px;background:var(--bg);color:var(--text-main);" oninput="okAraGec()" onkeydown="if(event.key==='Enter'){event.preventDefault();okSonraki(event.shiftKey?-1:1);}">
               <label style="font-size:.76rem;color:var(--text-muted);display:flex;gap:5px;align-items:center;margin-top:5px;"><input type="checkbox" id="okTum" onchange="okAraGec()"> Tüm mevzuatlarda ara</label>
             </div>
-            <div class="ok-gez" id="okGez" style="display:none;"><span id="okSay"></span><button class="ok-btn" onclick="okSonraki(-1)">▲</button><button class="ok-btn" onclick="okSonraki(1)">▼</button><span style="flex:1"></span><button class="ok-btn" onclick="okAramaTemizle()">Temizle</button></div>
+            <div class="ok-gez" id="okGez" style="display:none;"><span id="okSay"></span><button class="ok-btn" onclick="okSonraki(-1)"><i class="ik ik-yukari"></i></button><button class="ok-btn" onclick="okSonraki(1)"><i class="ik ik-asagi"></i></button><span style="flex:1"></span><button class="ok-btn" onclick="okAramaTemizle()">Temizle</button></div>
             <div class="ok-liste" id="okListe"></div>
           </div>
           <div class="ok-sag" id="okSag"></div>
@@ -115,7 +116,7 @@
     }
 
     function mevSecimiDoldur() {
-        document.getElementById('okMev').innerHTML = DB().map((m, i) => `<option value="${i}">${esc(m.mevzuat_adi)}</option>`).join('');
+        document.getElementById('okMev').innerHTML = DB().map((m, i) => `<option value="${i}">${esc(mevAd(m.mevzuat_adi))}</option>`).join('');
     }
     function metniCiz() {
         const mev = DB()[S.mi]; if (!mev) return;
@@ -125,11 +126,11 @@
             if (g.tablo) {
                 const t = g.tablo, on = yer.some(y => y.mev === mev.mevzuat_adi && y.etiket === g.etiket);
                 const kol = t.kolonlar || ['Ekipman adı', 'Periyodik kontrol dönemi', 'Periyodik kontrol kriterleri'];
-                return `<div class="ok-m ek" id="okg${i}"><div class="ok-mb"><span>${esc(g.etiket)}</span><button class="${on ? 'on' : ''}" title="Yer imi" onclick="okYerimi(${i})">${on ? '★' : '☆'}</button><button title="Tabloyu kopyala (Excel/Word'e yapıştırılabilir)" onclick="okKopyala(${i},this)">📋</button></div><div style="overflow-x:auto;"><table class="ok-tb"><thead><tr>${kol.map(k => `<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${t.satirlar.map(r => `<tr><td class="ok-p ok-td">${esc(r.ad)}</td><td class="ok-p ok-td">${esc(r.periyot)}</td><td class="ok-p ok-td">${esc(r.kriter)}</td></tr>`).join('')}</tbody></table></div></div>`;
+                return `<div class="ok-m ek" id="okg${i}"><div class="ok-mb"><span>${esc(g.etiket)}${g.ust ? ` <em>${esc(g.ust)}</em>` : ''}</span><button class="${on ? 'on' : ''}" title="Yer imi" onclick="okYerimi(${i})">${on ? '★' : '☆'}</button><button title="Tabloyu kopyala (Excel/Word'e yapıştırılabilir)" onclick="okKopyala(${i},this)"><i class="ik ik-kopya"></i></button></div><div style="overflow-x:auto;"><table class="ok-tb"><thead><tr>${kol.map(k => `<th>${esc(k)}</th>`).join('')}</tr></thead><tbody>${t.satirlar.map(r => `<tr><td class="ok-p ok-td">${esc(r.ad)}</td><td class="ok-p ok-td">${esc(r.periyot)}</td><td class="ok-p ok-td">${esc(r.kriter)}</td></tr>`).join('')}</tbody></table></div></div>`;
             }
             if (g.baslik) return `<h3 id="okg${i}" style="margin:16px 0 8px;color:var(--text-main);">${esc(g.etiket)}</h3>`;
             const on = yer.some(y => y.mev === mev.mevzuat_adi && y.etiket === g.etiket);
-            return `<div class="ok-m${g.ek ? ' ek' : ''}" id="okg${i}"><div class="ok-mb"><span>${esc(g.etiket)}</span><button class="${on ? 'on' : ''}" title="Yer imi" onclick="okYerimi(${i})">${on ? '★' : '☆'}</button><button title="Kopyala" onclick="okKopyala(${i},this)">📋</button></div>${g.satirlar.map(x => `<div class="ok-p${x.gir ? ' g1' : ''}">${esc(x.t)}</div>`).join('')}</div>`;
+            return `<div class="ok-m${g.ek ? ' ek' : ''}" id="okg${i}"><div class="ok-mb"><span>${esc(g.etiket)}${g.ust ? ` <em>${esc(g.ust)}</em>` : ''}</span><button class="${on ? 'on' : ''}" title="Yer imi" onclick="okYerimi(${i})">${on ? '★' : '☆'}</button><button title="Kopyala" onclick="okKopyala(${i},this)"><i class="ik ik-kopya"></i></button></div>${g.satirlar.map(x => `<div class="ok-p${x.gir ? ' g1' : ''}">${esc(x.t)}</div>`).join('')}</div>`;
         }).join('') || '<div style="color:var(--text-muted)">Bu mevzuatta metin yok.</div>';
         vurgula();
     }
@@ -212,7 +213,7 @@
         const T = S.terimler, L = document.getElementById('okListe');
         if (!T.length && S.mevFiltre) {
             const kk = kapsamIdx();
-            L.innerHTML = (kk.length ? `<div style="padding:6px 10px;font-size:.74rem;color:var(--text-muted);">${kk.length} mevzuat uygulamada kayıtlı</div>` + kk.map(i => `<div class="ok-it" onclick="okMevzuatSec(${i})"><b>${esc(DB()[i].mevzuat_adi)}</b></div>`).join('') : '')
+            L.innerHTML = (kk.length ? `<div style="padding:6px 10px;font-size:.74rem;color:var(--text-muted);">${kk.length} mevzuat uygulamada kayıtlı</div>` + kk.map(i => `<div class="ok-it" onclick="okMevzuatSec(${i})"><b>${esc(mevAd(DB()[i].mevzuat_adi))}</b></div>`).join('') : '')
                 + '<div id="okDizin"></div>';
             dizinBolumuDoldur();
             return;
@@ -222,12 +223,13 @@
         const kapsam = kapsamIdx();
         kapsam.forEach(mi => {
             const gl = mi === S.mi ? S.g : girdiler(DB()[mi]);
-            gl.forEach((g, gi) => { if (g.baslik) return; if (T.every(t => g.sade.includes(t))) hepsi.push({ mi, gi, g }); });
+            gl.forEach((g, gi) => { if (g.baslik) return; if (T.every(t => g.sadeTum.includes(t))) hepsi.push({ mi, gi, g }); });
         });
+        if (S.ilkAc && hepsi.length) { S.ilkAc = false; const r = hepsi[0]; setTimeout(() => okSonucAc(r.mi, r.gi, true), 40); }
         const sinir = 150;
         const dizinKapi = S.mevFiltre ? '<div id="okDizin"></div>' : '';
         L.innerHTML = (hepsi.length ? `<div style="padding:6px 10px;font-size:.74rem;color:var(--text-muted);">${hepsi.length} madde${hepsi.length > sinir ? ' (ilk ' + sinir + ' gösteriliyor)' : ''}</div>` : '<div style="padding:12px;font-size:.8rem;">Tüm kelimeleri birlikte içeren madde yok. Daha az kelime deneyin.</div>')
-            + hepsi.slice(0, sinir).map(r => `<div class="ok-it" onclick="okSonucAc(${r.mi},${r.gi})">${kapsam.length > 1 ? '<div style="font-size:.7rem;color:var(--text-muted);">' + esc(DB()[r.mi].mevzuat_adi) + '</div>' : ''}<b>${esc(r.g.etiket)}</b><br>${snippet(r.g, T)}</div>`).join('') + dizinKapi;
+            + hepsi.slice(0, sinir).map(r => `<div class="ok-it" onclick="okSonucAc(${r.mi},${r.gi})">${kapsam.length > 1 ? '<div style="font-size:.7rem;color:var(--text-muted);">' + esc(mevAd(DB()[r.mi].mevzuat_adi)) + '</div>' : ''}<b>${esc(r.g.etiket)}${r.g.ust ? ' · ' + esc(r.g.ust) : ''}</b><br>${snippet(r.g, T)}</div>`).join('') + dizinKapi;
         if (S.mevFiltre) dizinBolumuDoldur();
     }
     // mevzuat.gov.tr'deki TÜM mevzuatın ad dizini (GitHub Actions üretir); ';' sonrası ad buradan da aranır, seçilen resmî sayfada açılır
@@ -247,36 +249,40 @@
     async function dizinBolumuDoldur() {
         const kutu = document.getElementById('okDizin'); if (!kutu) return;
         const f = S.mevFiltre; if (!f) { kutu.innerHTML = ''; return; }
-        kutu.innerHTML = '<div style="padding:8px 10px;font-size:.76rem;color:var(--text-muted);">🌐 mevzuat.gov.tr dizini aranıyor…</div>';
+        kutu.innerHTML = '<div style="padding:8px 10px;font-size:.76rem;color:var(--text-muted);"><i class="ik ik-dunya"></i> mevzuat.gov.tr dizini aranıyor…</div>';
         const d = await dizinYukle();
         const k2 = document.getElementById('okDizin'); if (!k2 || S.mevFiltre !== f) return;   // arama bu arada değişti
-        if (!d) { k2.innerHTML = '<div style="padding:8px 10px;font-size:.76rem;color:var(--text-muted);border-top:1px solid var(--border);">🌐 Tüm mevzuat dizini henüz oluşturulmadı (GitHub → Actions → "Mevzuat Güncelle" bir kez çalıştırılınca hazırlanır).</div>'; return; }
+        if (!d) { k2.innerHTML = '<div style="padding:8px 10px;font-size:.76rem;color:var(--text-muted);border-top:1px solid var(--border);"><i class="ik ik-dunya"></i> Tüm mevzuat dizini henüz oluşturulmadı (GitHub → Actions → "Mevzuat Güncelle" bir kez çalıştırılınca hazırlanır).</div>'; return; }
         const w = f.split(' ').filter(Boolean);
         const yerel = new Set(DB().map(m => sade(m.mevzuat_adi)));
         const bul = d.filter(x => w.every(t => x.sade.includes(t)) && !yerel.has(x.sade));
         const goster = bul.slice(0, 80);
-        k2.innerHTML = `<div style="padding:7px 10px;font-size:.76rem;font-weight:700;color:var(--text-muted);border-top:2px solid var(--border);">🌐 mevzuat.gov.tr — ${bul.length} mevzuat${bul.length > 80 ? ' (ilk 80)' : ''}</div>`
+        k2.innerHTML = `<div style="padding:7px 10px;font-size:.76rem;font-weight:700;color:var(--text-muted);border-top:2px solid var(--border);"><i class="ik ik-dunya"></i> mevzuat.gov.tr — ${bul.length} mevzuat${bul.length > 80 ? ' (ilk 80)' : ''}</div>`
             + goster.map((x, i) => `<div class="ok-it" onclick="okDizinAc(${d.indexOf(x)})">${esc(x.ad)}<div style="font-size:.68rem;color:var(--text-muted);">resmî sayfada aç ↗</div></div>`).join('');
     }
     window.okDizinAc = function (i) {
         const x = (_dizin || [])[i]; if (!x || !window.mevzuatUrlAc) return;
         window.mevzuatUrlAc(`https://www.mevzuat.gov.tr/mevzuat?MevzuatNo=${encodeURIComponent(x.no)}&MevzuatTur=${encodeURIComponent(x.tur)}&MevzuatTertip=${encodeURIComponent(x.tertip)}`);
     };
-    window.okSonucAc = function (mi, gi) {
+    window.okSonucAc = function (mi, gi, listede) {
+        if (!listede) metinGoster(true);
         const git = () => maddeyeGit(gi, true);
         if (mi !== S.mi) okMevzuatSec(mi, () => setTimeout(git, 30)); else git();
     };
     function maddeListesi() {
-        document.getElementById('okListe').innerHTML = S.g.map((g, i) => g.baslik ? `<div class="ok-it" style="font-weight:700;" onclick="okGit(${i})">${esc(g.etiket)}</div>` : `<div class="ok-it" onclick="okGit(${i})">${esc(g.etiket)}<span style="color:var(--text-muted)"> — ${esc((g.satirlar[0] || { t: '' }).t.replace(/^\(\d+\)\s*/, '').slice(0, 60))}</span></div>`).join('');
+        document.getElementById('okListe').innerHTML = S.g.map((g, i) => g.baslik ? `<div class="ok-it" style="font-weight:700;" onclick="okGit(${i})">${esc(g.etiket)}</div>` : `<div class="ok-it" onclick="okGit(${i})"><b>${esc(g.etiket)}</b> ${esc(g.ust || (g.satirlar[0] || { t: '' }).t.replace(/^\(\d+\)\s*/, '').slice(0, 60))}</div>`).join('');
     }
-    window.okGit = i => maddeyeGit(i, false);
+    window.okGit = i => { metinGoster(true); maddeyeGit(i, false); };
+    // Telefonda liste ve metin ayrı ekranlardır
+    function metinGoster(m) { document.getElementById('okOverlay').classList.toggle('metin', m); }
+    window.okMetinGoster = metinGoster;
     function yerListesi() {
         const y = yerimleri(), L = document.getElementById('okListe');
-        L.innerHTML = y.length ? y.map((r, k) => `<div class="ok-it" style="display:flex;gap:6px;align-items:flex-start;"><div style="flex:1" onclick="okYerAc(${k})"><div style="font-size:.7rem;color:var(--text-muted);">${esc(r.mev)}</div><b>${esc(r.etiket)}</b></div><button class="ok-btn" onclick="okYerSil(${k})" title="Yer imini kaldır">✕</button></div>`).join('')
+        L.innerHTML = y.length ? y.map((r, k) => `<div class="ok-it" style="display:flex;gap:6px;align-items:flex-start;"><div style="flex:1" onclick="okYerAc(${k})"><div style="font-size:.7rem;color:var(--text-muted);">${esc(mevAd(r.mev))}</div><b>${esc(r.etiket)}</b></div><button class="ok-btn" onclick="okYerSil(${k})" title="Yer imini kaldır"><i class="ik ik-kapat"></i></button></div>`).join('')
             : '<div style="padding:12px;font-size:.8rem;color:var(--text-muted);">Henüz yer imi yok. Sağdaki maddelerde ☆ simgesine tıklayın; yer imleri bu cihazda saklanır.</div>';
     }
     window.okYerAc = function (k) {
-        const r = yerimleri()[k]; if (!r) return;
+        const r = yerimleri()[k]; if (!r) return; metinGoster(true);
         const mi = DB().findIndex(m => m.mevzuat_adi === r.mev); if (mi < 0) return;
         const git = () => { const gi = S.g.findIndex(g => g.etiket === r.etiket); if (gi >= 0) maddeyeGit(gi, false); };
         if (mi !== S.mi) okMevzuatSec(mi, () => setTimeout(git, 30)); else git();
@@ -292,9 +298,9 @@
     };
     window.okKopyala = async function (i, btn) {
         const g = S.g[i]; if (!g) return; const mev = DB()[S.mi];
-        const t = mev.mevzuat_adi + ' — ' + g.etiket + '\n' + g.duz;
+        const t = mevAd(mev.mevzuat_adi) + ' — ' + g.etiket + (g.ust ? ' (' + g.ust + ')' : '') + '\n' + g.duz;
         try { await navigator.clipboard.writeText(t); } catch (e) { const ta = document.createElement('textarea'); ta.value = t; document.body.appendChild(ta); ta.select(); try { document.execCommand('copy'); } catch (e2) { /* */ } ta.remove(); }
-        const o = btn.textContent; btn.textContent = '✔'; setTimeout(() => btn.textContent = o, 1100);
+        const o = btn.textContent; btn.textContent = ''; setTimeout(() => btn.textContent = o, 1100);
     };
     window.okAramaTemizle = function () { document.getElementById('okAra').value = ''; S.terimler = []; vurgulaVeListele(); };
     function okSekmeCiz() {
@@ -303,7 +309,7 @@
         sayiGuncelle();
     }
     window.okSekme = function (s) { S.sekme = s; okSekmeCiz(); };
-    window.okKapat = function () { document.getElementById('okOverlay').style.display = 'none'; };
+    window.okKapat = function () { document.getElementById('okOverlay').style.display = 'none'; document.body.style.overflow = ''; if (window.anaSayfaCiz) anaSayfaCiz(); };
     let _son = { ad: '', metin: '' };
     // Resmî sayfa: o an okunan mevzuat (ve son gidilen madde) için açılır
     window.okResmiAc = function (sekmede) { const m = DB()[S.mi]; if (orijinalGit && m) orijinalGit(m.mevzuat_adi, S.odak || '', !!sekmede); };
@@ -317,7 +323,7 @@
         let mi = DB().findIndex(m => norm(m.mevzuat_adi) === n);
         if (mi < 0) mi = DB().findIndex(m => { const a = norm(m.mevzuat_adi); return n && (a.includes(n) || n.includes(a)); });
         if (mi < 0) mi = 0;
-        document.getElementById('okOverlay').style.display = 'flex';
+        document.getElementById('okOverlay').style.display = 'flex'; metinGoster(!!metin); document.body.style.overflow = 'hidden';
         document.getElementById('okAra').value = ''; S.terimler = []; S.sekme = metin ? 'madde' : 'ara';
         okMevzuatSec(mi, () => {
             const p = ilkParca(metin);
@@ -334,7 +340,8 @@
         let mi = p.mev ? DB().findIndex(m => mevUyar(m, p.mev)) : -1;
         if (resmi) { const m = DB()[mi >= 0 ? mi : 0]; if (orijinalGit && m) orijinalGit(m.mevzuat_adi, ''); return; }
         window.mevzuatOkuyucuAc(mi >= 0 ? DB()[mi].mevzuat_adi : (DB()[S.mi] || DB()[0] || {}).mevzuat_adi, '');
-        document.getElementById('okAra').value = q; S.sekme = 'ara'; okAraYap();
+        document.getElementById('okAra').value = q; S.sekme = 'ara'; S.ilkAc = true; metinGoster(false);
+        const ad = ayristir(q); if (!ad.mev) { S.tum = true; document.getElementById('okTum').checked = true; } okAraYap();
     };
     window.mevzuatKaynaginaGit = function (ad, metin) {
         if (DB().length) window.mevzuatOkuyucuAc(ad, metin); else if (orijinalGit) orijinalGit(ad, metin);

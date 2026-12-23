@@ -1,4 +1,4 @@
-const CACHE_NAME = "isg-cache-v37";
+const CACHE_NAME = "isg-cache-v38";
 // Göreli adresler: uygulama hangi depo/klasör adıyla yayınlanırsa yayınlansın çalışır
 const urlsToCache = [
   "./",
@@ -7,6 +7,14 @@ const urlsToCache = [
   "./belge.js",
   "./merkez.js",
   "./okuyucu.js",
+  "./kayit.js",
+  "./arayuz.js",
+  "./stil.css",
+  "./simge.css",
+  "./lib/jszip.min.js",
+  "./lib/FileSaver.min.js",
+  "./lib/yazi-latin.woff2",
+  "./lib/yazi-latin-ext.woff2",
   "./manifest.json"
 ];
 
