@@ -1,5 +1,5 @@
 {
- "guncelleme": "2026-12-23T15:31:02.284Z",
+ "guncelleme": "2026-12-23T15:45:27.336Z",
  "kayitlar": [
   {
    "t": [
@@ -1540,6 +1540,22 @@
    "ts": 1796118527682,
    "kw": "sağlık raporu",
    "id": "14aml01"
+  },
+  {
+   "t": [
+    "acik",
+    "ocakt",
+    "metre",
+    "bulan",
+    "basam",
+    "yukse",
+    "mevcu"
+   ],
+   "d": "(6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30, Maden İşyerlerinde İş Sağlığı ve Güvenliği Yönetmeliği, Madde: 13(2) b, EK-2, Madde: 1.1)",
+   "m": "Maden İşyerlerinde İş Sağlığı ve Güvenliği Yönetmeliği",
+   "ts": 1798040724377,
+   "kw": "basamak, yükseklik",
+   "id": "1cwexei"
   }
  ]
 }
