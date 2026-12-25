@@ -26,7 +26,7 @@
 
         const result = { mevzuat_adi: cleanName, mevzuat_turu: type, dayanak_kanun: type === "Yönetmelik" ? "6331 Sayılı İş Sağlığı ve Güvenliği Kanunu Madde: 30" : null, maddeler: [], ekler: [] };
         const lines = String(text).replace(/\r/g, '').replace(/\t+/g, ' ').split('\n');   // sekmeli tablo satırları düz metin gibi okunur
-        let currentMadde = null, currentFikra = null, currentEk = null, isInEk = false;
+        let currentMadde = null, currentFikra = null, currentEk = null, isInEk = false, ekTablo = false;
         let ekAtiflari = {}; 
 
         const maddeRegex = /^MADDE\s+(\d+)\s*[-:–—]*\s*(.*)/i;
@@ -34,6 +34,10 @@
         const bentRegex = /^([a-zçğıöşü]+)\)\s*(.*)/i;
         const ekRegex = /^EK\s*(?:[-:–—]|\s+)\s*([0-9]+[a-zA-Z]?|[IVX]+)(?![’'‘])(.*)/i; // "EK-1’deki örneğine…" gibi gövde cümleleri ek başlığı sayılmaz
         const ekAltMaddeRegex = /^(\d+[\.\d]*)\s*(.*)/; 
+        // "(Değişik:RG-18/12/2014-29209) EK-7" gibi, başında değişiklik notu olan ek başlıkları. Satırda ek numarasından başka
+        // bir şey olmamalı: "(1) (Değişik:…) EK-III’te bulunan…" gibi hüküm cümleleri başlık sayılmaz. Not, başlık alanında saklanır.
+        const notluEkRegex = /^(?:T\.C\.\s*)?((?:\((?:Değişik|Ek|Mülga|Bu değişiklik)[^()]*\)\s*)+)EK\s*[-:–—]?\s*([0-9]+[a-zA-Z]?|[IVX]+)\s*$/i;
+        const ekEsles = l => { const m = l.match(ekRegex); if (m) return m; const n = l.match(notluEkRegex); return n ? [n[0], n[2], n[1].trim()] : null; };
 
         // "Geçici Madde 1", "Ek Madde 2": numarası ana maddelerle karışmasın diye "Geçici 1" / "Ek 2" olarak tutulur
         const ozelMaddeRegex = /^(GE[ÇC][İIiı]C[İIiı]|EK)\s+MADDE\s*(\d+)\s*[-:–—]*\s*(.*)/i;
@@ -41,7 +45,7 @@
         // Madde başlıkları ("Kapsam", "Tanımlar") ve bölüm başlıkları kaynakta MADDE satırının ÜSTÜNDE durur.
         // Bunlar önceki maddenin metnine eklenmesin; ait oldukları maddeye (ust_baslik / bolum_baslik) yazılsın.
         const ustBaslik = {}, bolumBaslik = {}, atlanacak = new Set();
-        const yapisal = l => maddeRegex.test(l) || ozelMaddeRegex.test(l) || fikraRegex.test(l) || ekRegex.test(l) || (m => m && m[1].length <= 2)(l.match(bentRegex));
+        const yapisal = l => maddeRegex.test(l) || ozelMaddeRegex.test(l) || fikraRegex.test(l) || ekEsles(l) || (m => m && m[1].length <= 2)(l.match(bentRegex));
         const dipnotsuz = l => l.replace(/(?:\s*(?:\[\d+\]|\(\d+\)|\((?:Değişik|Ek|Mülga)[^()]*\)))+\s*$/i, '').trim();
         const baslikOlur = l => { const t = dipnotsuz(l); return t.length > 1 && t.length <= 220 && !/[.;:,]$/.test(t) && !yapisal(l) && !/^[\d_*\-–•]/.test(t) && /\p{L}{2}/u.test(t); };
         const bolumMu = l => /^(?:[\p{L}\s]{2,40}\s)?(?:BÖLÜM|KISIM)\s*$/iu.test(dipnotsuz(l));
@@ -49,7 +53,7 @@
             const dolu = [];
             for (let i = 0; i < lines.length; i++) {
                 const l = lines[i].trim(); if (!l) continue;
-                if (ekRegex.test(l)) break;                              // ekler ana madde düzeninde değildir
+                if (ekEsles(l)) break;                              // ekler ana madde düzeninde değildir
                 if ((maddeRegex.test(l) || ozelMaddeRegex.test(l)) && dolu.length) {
                     let k = dolu.length - 1; const al = [];
                     if (baslikOlur(lines[dolu[k]])) {
@@ -79,6 +83,11 @@
         })();
         const basliklariYaz = (madde, i) => { if (ustBaslik[i]) madde.ust_baslik = ustBaslik[i].replace(/\s*\[\d+\]\s*$/, ''); if (bolumBaslik[i]) madde.bolum_baslik = bolumBaslik[i]; };
 
+        const bagliMetni = no => {
+            const a = ekAtiflari[no]; if (!a || !a.length) return null;
+            return a[0] + (a.length > 1 ? ` (Alt Atıflar: ${a.slice(1).join(', ')})` : '');
+        };
+
         function checkAtif(textToCheck) {
             if (!isInEk && currentMadde) {
                 let safeLine = textToCheck.replace(/\(Ek\s*:[^)]+\)/gi, ''); 
@@ -105,19 +114,15 @@
             let line = lines[i].trim();
             if (!line || atlanacak.has(i)) continue;
 
-            let ekMatch = line.match(ekRegex);
+            let ekMatch = ekEsles(line);
             if (ekMatch) { 
                 isInEk = true; 
+                // Kimyasal sınır değer listesi: CAS / EINECS numaraları ("88-89-1") ek içi madde numarası değildir, metin olarak tutulur
+                let cas = 0; for (let j = i + 1; j < lines.length && cas < 20 && !ekEsles(lines[j].trim()); j++) if (/^\d+-\d+-\d+/.test(lines[j].trim())) cas++;
+                ekTablo = cas >= 20;
                 let rawEkNo = ekMatch[1];
                 let normEkNo = normalizeEkNo(rawEkNo);
-                let bagliStr = null;
-                if(ekAtiflari[normEkNo] && ekAtiflari[normEkNo].length > 0) {
-                    bagliStr = ekAtiflari[normEkNo][0]; 
-                    if(ekAtiflari[normEkNo].length > 1) {
-                        let altAtiflar = ekAtiflari[normEkNo].slice(1).join(', ');
-                        bagliStr += ` (Alt Atıflar: ${altAtiflar})`;
-                    }
-                }
+                let bagliStr = bagliMetni(normEkNo);
                 currentEk = { 
                     ek_no: "EK-" + rawEkNo.toUpperCase(), 
                     baslik: ekMatch[2] ? ekMatch[2].trim() : "", 
@@ -154,7 +159,7 @@
                 checkAtif(baslikMetni);
                 continue; 
             }
-            if (isInEk && currentEk) { 
+            if (isInEk && currentEk && !ekTablo) { 
                 let ekAltMaddeMatch = line.match(ekAltMaddeRegex); 
                 if (ekAltMaddeMatch) { 
                     let yeniMadde = { madde_no: ekAltMaddeMatch[1].replace(/\.$/, ''), baslik: "", fikralar: [], bentler: [], metin: ekAltMaddeMatch[2] ? ekAltMaddeMatch[2].trim() : "" }; 
@@ -176,7 +181,7 @@
                 else if (currentMadde) { 
                     if (!currentMadde.bentler) currentMadde.bentler = []; 
                     currentMadde.bentler.push(yeniBent); 
-                } 
+                } else if (currentEk) currentEk.metin += " " + line + "\n";   // ek doğrudan "a) … b) …" listesiyle başlıyorsa satırlar kaybolmasın
                 checkAtif(yeniBent.metin);
                 continue; 
             }
@@ -188,6 +193,8 @@
 
             checkAtif(line);
         }
+        // Ayrı belgedeki ekler de gövdedeki atıflarına bağlanabilsin (JSON'a yazılmaz)
+        Object.defineProperty(result, 'ekBaglari', { enumerable: false, value: Object.fromEntries(Object.keys(ekAtiflari).map(n => [n, bagliMetni(n)])) });
         return result;
     }
 
@@ -472,6 +479,54 @@
         out.ekler = out.ekler.map((e, k) => ({ e, k })).sort((a, b) => ekSirala(a.e, b.e) || a.k - b.k).map(x => x.e);
         return out;
     }
+    // Sayfada yalnızca "EK-5 için tıklayınız" gibi bağlantı satırı duran (asıl metni ayrı belgede olan) ya da hiç metni olmayan ek
+    function ekBosMu(g) {
+        const t = ekGrupFlat(g || []);
+        return !karsilastirmaAnahtari(t) || (t.length < 200 && /t[ıi]klay[ıi]n/i.test(t));
+    }
+    // Ekler nerede durursa dursun "yönetmelik + ek numarası" ile tek kayıttır. yeni: ayrıştırılmış ana sayfa; eski: kayıtlı mevzuat (yoksa null);
+    // harici: [{dosya, ekler}] ayrı belgelerden okunan ekler. opt.koru: bu çekimde bulunamayan ek silinmesin; opt.secim: {'EK-5': 'mevcut' | seçenek sırası}
+    //  - boş "tıklayınız" satırı dolu ekin yerini almaz
+    //  - aynı ek iki yerde dolu ve farklıysa kendiliğinden seçilmez: cakisma listesine yazılır, seçim yapılana kadar kayıtlı metin kalır
+    function ekleriBirlestir(yeni, eski, harici, opt) {
+        opt = opt || {}; harici = harici || [];
+        const sayfa = ekGrupla(yeni.ekler), kayitli = ekGrupla(eski && eski.ekler), dis = new Map();
+        harici.forEach(h => ekGrupla(h.ekler).forEach((g, k) => { if (!dis.has(k)) dis.set(k, []); dis.get(k).push({ kaynak: 'ayrı dosyadan: ' + h.dosya, g }); }));
+        const r = { ekler: [], kaynak: {}, cakisma: [], korunan: [], bos: [], baglanti: [] };   // bos: ayrı belgede başlığı olup okunabilir metni olmayan (görsel ya da mülga) ekler
+        const imza = g => karsilastirmaAnahtari(ekGrupFlat(g)), kopya = g => g.map(deepCopy);
+        // Kayıtlı ekin madde bağı (dayanak yazımı) korunur: öğrenilmiş eşleştirmeler dayanak metnine göre bulunur
+        const bagla = (g, k) => {
+            const kb = ((kayitli.get(k) || []).find(e => e.bagli_oldugu_madde) || {}).bagli_oldugu_madde, b = (yeni.ekBaglari || {})[k.replace(/^EK-/, '')] || null;
+            return kopya(g).map(e => { e.bagli_oldugu_madde = kb || e.bagli_oldugu_madde || b; return e; });
+        };
+        const koy = (k, g, kaynak) => { r.ekler.push(...g); r.kaynak[k] = kaynak; };
+        [...new Set([...sayfa.keys(), ...dis.keys(), ...kayitli.keys()])].forEach(k => {
+            const e = kayitli.get(k), p = sayfa.get(k), sec = [];
+            const ekle = (kaynak, g) => { if (!ekBosMu(g) && !sec.some(s => imza(s.g) === imza(g))) sec.push({ kaynak, g }); };
+            if (p) ekle('sayfadan', p);
+            (dis.get(k) || []).forEach(d => ekle(d.kaynak, d.g));
+            if (!sec.length) {
+                if (e && !ekBosMu(e)) { if (p || opt.koru) { koy(k, kopya(e), 'kayıtlı metin korundu'); r.korunan.push(k); } }
+                else if (e && (p || opt.koru)) koy(k, kopya(e), 'metni yok');
+                else if (p && !eski) koy(k, kopya(p), 'metni yok');
+                if (p && /t[ıi]klay[ıi]n/i.test(ekGrupFlat(p))) r.baglanti.push(k);   // sayfada "tıklayınız" var ama asıl metin alınamadı
+                else if (!e && (dis.has(k) || p)) r.bos.push(k);
+                return;
+            }
+            const ayni = e && sec.find(s => imza(s.g) === imza(e));
+            if (ayni) { koy(k, opt.koru ? kopya(e) : bagla(ayni.g, k), ayni.kaynak); return; }
+            if (sec.length > 1) {
+                const s = opt.secim && opt.secim[k];
+                if (s !== undefined && s !== 'mevcut' && sec[s]) { koy(k, bagla(sec[s].g, k), sec[s].kaynak); return; }
+                if (s !== 'mevcut') r.cakisma.push({ no: k, kayitliVar: !!(e && !ekBosMu(e)), secenekler: sec.map(x => ({ kaynak: x.kaynak, metin: ekGrupFlat(x.g) })) });
+                if (e) koy(k, kopya(e), 'kayıtlı metin korundu');
+                return;
+            }
+            koy(k, bagla(sec[0].g, k), sec[0].kaynak);
+        });
+        r.ekler = r.ekler.map((e, i) => ({ e, i })).sort((a, b) => ekSirala(a.e, b.e) || a.i - b.i).map(x => x.e);
+        return r;
+    }
     function diffRegulations(eski, yeni) {
         const r = { eklenen: [], silinen: [], degisen: [], ekDegisen: [], eskiSayi: 0, yeniSayi: 0 };
         const ea = maddeAnahtarlari(eski && eski.maddeler), ya = maddeAnahtarlari(yeni && yeni.maddeler);
@@ -542,7 +597,7 @@
         normalizeEkNo: normalizeEkNo, parseMevzuatText: parseMevzuatText,
         htmlToText: htmlToText, extractTables: extractTables,
         diffRegulations: diffRegulations, diffOzet: diffOzet, wordDiffHtml: wordDiffHtml,
-        mergeMaddeler: mergeMaddeler, duzMetin: duzMetin, mergeEkler: mergeEkler, ekAnahtar: ekAnahtar, normName: normName, findRegulationIndex: findRegulationIndex,
+        mergeMaddeler: mergeMaddeler, duzMetin: duzMetin, mergeEkler: mergeEkler, ekleriBirlestir: ekleriBirlestir, ekGrupla: ekGrupla, ekGrupFlat: ekGrupFlat, ekBosMu: ekBosMu, ekAnahtar: ekAnahtar, normName: normName, findRegulationIndex: findRegulationIndex,
         maddeFlat: maddeFlat, deepCopy: deepCopy, escHtml: escHtml
     };
 });

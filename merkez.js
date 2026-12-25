@@ -608,6 +608,16 @@
         return h;
     }
 
+    // Tarama önizlemesi: değişen her ekin kaynağı ve metni
+    function ekFarkHtml(d, eski, yeni, ekB) {
+        const e = MP.ekGrupla(eski.ekler), y = MP.ekGrupla(yeni.ekler), kisalt = t => t.length > 4000 ? t.slice(0, 4000) + ' … (metnin tamamı kaydedilir)' : t;
+        return d.ekDegisen.map(x => {
+            const a = e.has(x.no) ? MP.ekGrupFlat(e.get(x.no)) : '', b = y.has(x.no) ? MP.ekGrupFlat(y.get(x.no)) : '';
+            const mulga = (y.get(x.no) || []).some(k => /^\(.*Mülga/.test(k.baslik || ''));
+            return `<details><summary>${esc(x.no)} ${esc(x.durum)}${mulga ? ' · mülga' : ''} — ${esc(ekB.kaynak[x.no] || '')}</summary><div style="margin-top:6px;">${a && b && !MP.ekBosMu(e.get(x.no)) ? MP.wordDiffHtml(a, b) : esc(kisalt(b))}</div></details>`;
+        }).join('');
+    }
+
     // Saf önizleme: girdi {rol:'ana'|'madde'|'ek'|'tablo', ad, metin, no, mevzuatNo}; eskiBul(ad) mevcut (ya da toplu işlemde
     // önceki dosyalarla güncellenmiş) kaydı verir. DB'yi değiştirmez. Dönen: {hata} ya da {o, html, uyarilar}
     function onizlemeUret(g, eskiBul) {
@@ -657,16 +667,36 @@
                 if (!parsed.maddeler.length) return hata("Metinde 'MADDE 1 –' biçiminde madde başlığı bulunamadı. Bu dosya yönetmelik gövdesi değilse rolü «Ek» ya da «Tablolar» yapın.");
                 if (eski) { parsed.mevzuat_adi = eski.mevzuat_adi; parsed.mevzuat_turu = eski.mevzuat_turu; parsed.dayanak_kanun = eski.dayanak_kanun; }
                 else parsed.mevzuat_adi = ad;
-                if (eski && !parsed.ekler.length && (eski.ekler || []).length) {
+                let ekB = null;
+                if (g.harici) {   // resmî kaynak taraması: sayfadaki ekler + ayrı belgedeki ekler, ek numarasına göre birleştirilir
+                    const harici = g.harici.map(h => {
+                        const p = MP.parseMevzuatText('ek.txt', h.metin);
+                        if (!p.ekler.length || p.ekler.length > 60) uyarilar.push(`${h.dosya}: ek başlıkları tanınamadı; bu dosyayı elle kontrol edin.`);
+                        return { dosya: h.dosya, ekler: p.ekler.length > 60 ? [] : p.ekler };
+                    });
+                    ekB = MP.ekleriBirlestir(parsed, eski, harici, { koru: true, secim: g.secim });
+                    parsed.ekler = ekB.ekler;
+                    if (ekB.korunan.length) uyarilar.push(`Resmî kaynakta metni bulunamayan ek korundu, silinmedi: ${ekB.korunan.join(', ')}. Yürürlükten kalkmış olabilir; elle kontrol edin.`);
+                    if (ekB.baglanti.length) uyarilar.push(`Asıl metni ayrı belgede olan ek alınamadı: ${ekB.baglanti.join(', ')}. Resmî sayfadan elle kontrol edin.`);
+                    if (ekB.bos.length) uyarilar.push(`Okunabilir metni olmayan ek eklenmedi (yalnız başlık, görsel form ya da mülga): ${ekB.bos.join(', ')}.`);
+                } else if (eski && !parsed.ekler.length && (eski.ekler || []).length) {
                     parsed.ekler = MP.deepCopy(eski.ekler);
                     uyarilar.push(`Bu dosyada ek yok; mevcut ${parsed.ekler.length} ek korundu (ekler ayrı belge olarak geliyorsa onları da yükleyin).`);
+                } else if (eski) {   // "EK-5 için tıklayınız" satırı kayıtlı dolu ekin yerini almasın
+                    const kb = MP.ekleriBirlestir(parsed, eski, []);
+                    if (kb.korunan.length) { parsed.ekler = kb.ekler; uyarilar.push(`${kb.korunan.join(', ')} bu metinde yalnızca bağlantı satırı olarak duruyor; kayıtlı metni korundu.`); }
                 }
                 if (eski) {
                     const d = MP.diffRegulations(eski, parsed);
-                    html = farkHtml(d);
+                    html = farkHtml(d) + (ekB ? ekFarkHtml(d, eski, parsed, ekB) : '');
                     if (parsed.maddeler.length < eski.maddeler.length * 0.7) uyarilar.push(`Madde sayısı belirgin azaldı (${eski.maddeler.length} → ${parsed.maddeler.length}). Metin eksik olabilir.`);
                     if (!d.degisiklikVar) uyarilar.push('Metin mevcut kayıtla aynı; kaydedilecek bir değişiklik yok.');
                     o = { mod: 'tam', ad: eski.mevzuat_adi, sonraki: parsed, diff: d, degisiklikVar: d.degisiklikVar, sonuc: parsed };
+                    if (ekB && d.ekDegisen.length && !d.eklenen.length && !d.silinen.length && !d.degisen.length) {   // yalnız ekler değiştiyse maddelere hiç dokunulmaz
+                        const nolar = new Set(d.ekDegisen.map(e => e.no)), yeniEkler = parsed.ekler.filter(e => nolar.has(MP.ekAnahtar(e)));
+                        o = { mod: 'ek', ad: eski.mevzuat_adi, yeniEkler, ekNos: yeniEkler.map(e => e.ek_no), diff: d, degisiklikVar: true, sonuc: MP.mergeEkler(eski, yeniEkler) };
+                    }
+                    if (ekB) o.cakisma = ekB.cakisma;
                 } else {
                     html = `<div class="gm-ok">Yeni mevzuat eklenecek: ${parsed.maddeler.length} madde, ${parsed.ekler.length} ek.</div>`;
                     o = { mod: 'tam', ad: parsed.mevzuat_adi, sonraki: parsed, degisiklikVar: true, sonuc: parsed };
@@ -1032,7 +1062,7 @@
     // =====================================================================
     // E) BEKLEYEN RESMÎ GÜNCELLEMELER: Actions'ın çektiği resmî metinleri veritabanıyla karşılaştırır; kullanıcı onaylarsa uygulanır
     // =====================================================================
-    const KEY_YOKSAY = 'gm_yoksay';
+    const KEY_YOKSAY = 'gm_yoksay', KEY_TARA = 'gm_tara_onbellek_2';   // _2: ekler de taranıyor; eski "fark yok" sonucu geçersiz
     let _bekleyen = [], _taraniyor = false;
     function kisaHash(t) { let h = 5381; for (let i = 0; i < t.length; i++) h = ((h << 5) + h + t.charCodeAt(i)) | 0; return (h >>> 0).toString(36); }
     function yoksayOku() { try { return JSON.parse(localStorage.getItem(KEY_YOKSAY) || '{}') || {}; } catch (e) { return {}; } }
@@ -1057,12 +1087,26 @@
     function bekleyenCiz() {
         const liste = document.getElementById('gmBekleyenListe'), btn = document.getElementById('gmBekleyenBtn'); if (!liste) return;
         btn.disabled = !_bekleyen.length;
+        // Aynı ekin sayfadaki ve ayrı dosyadaki metni farklıysa kullanıcı seçmeden o mevzuat uygulanamaz
+        const secimHtml = (x, i) => (x.o.cakisma || []).map(c => `<div class="gm-uyari" style="display:block;"><b>${esc(c.no)} iki yerde farklı metinle duruyor. Hangisi geçerli?</b>
+            ${c.secenekler.map((s, k) => `<details><summary>${esc(s.kaynak)} (${s.metin.length} karakter)</summary><div style="margin:6px 0;">${esc(s.metin.slice(0, 4000))}</div></details><button class="btn btn-secondary btn-sm" onclick="gmBekleyenSecim(${i}, '${esc(c.no)}', ${k})">Bunu kullan: ${esc(s.kaynak)}</button>`).join('')}
+            <button class="btn btn-secondary btn-sm" onclick="gmBekleyenSecim(${i}, '${esc(c.no)}', 'mevcut')">${c.kayitliVar ? 'Kayıtlı metin kalsın' : 'Şimdilik ekleme'}</button></div>`).join('');
         liste.innerHTML = _bekleyen.map((x, i) => `<div class="gm-box-fark">
-            <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;"><input type="checkbox" class="gmBkSec" data-i="${i}" checked style="margin-top:4px;"> <span><b>${esc(x.ad)}</b><br><span style="color:var(--text-muted);font-size:0.82rem;">${esc(MP.diffOzet(x.o.diff))}</span></span></label>
+            <label style="display:flex;gap:8px;align-items:flex-start;cursor:pointer;"><input type="checkbox" class="gmBkSec" data-i="${i}" ${(x.o.cakisma || []).length ? 'disabled' : 'checked'} style="margin-top:4px;"> <span><b>${esc(x.ad)}</b><br><span style="color:var(--text-muted);font-size:0.82rem;">${esc(MP.diffOzet(x.o.diff))}</span></span></label>
             ${x.uyarilar.map(u => `<div class="gm-uyari"><i class="ik ik-uyari"></i> ${esc(u)}</div>`).join('')}
+            ${secimHtml(x, i)}
             <details><summary>Farkları göster</summary>${x.html}</details>
             <div style="margin-top:6px;"><button class="btn btn-secondary btn-sm" onclick="gmBekleyenYoksay(${i})">Bu sürümü yoksay</button></div></div>`).join('');
     }
+    const kayitliBul = a => { const i = MP.findRegulationIndex(mevzuatDB, a); return i >= 0 ? mevzuatDB[i] : null; };
+    window.gmBekleyenSecim = function (i, no, secim) {
+        const x = _bekleyen[i]; if (!x) return;
+        x.girdi.secim = Object.assign({}, x.girdi.secim, { [no]: secim });
+        const r = onizlemeUret(x.girdi, kayitliBul); if (r.hata) { alert(r.hata); return; }
+        x.o = r.o; x.html = r.html; x.uyarilar = r.uyarilar || [];
+        if (!r.o.degisiklikVar && !(r.o.cakisma || []).length) { gmBekleyenYoksay(i); return; }   // kayıtlı metinde kalındı: bu sürüm bir daha sorulmaz
+        bekleyenCiz(); bekleyenArayuzGuncelle();
+    };
     window.gmBekleyenYoksay = function (i) {
         const x = _bekleyen[i]; if (!x) return;
         const y = yoksayOku(); y[x.imza] = Date.now(); try { localStorage.setItem(KEY_YOKSAY, JSON.stringify(y)); } catch (e) { /* */ }
@@ -1078,29 +1122,37 @@
             await kaynakYukle();
             if (!_kaynak.ayna) { _bekleyen = []; yaz('Resmî kaynak kopyası bulunamadı (GitHub Actions henüz çalışmamış olabilir).'); return; }
             const imza = _kaynak.ayna.tarih + '|' + dbImza();
-            let onbellek = null; try { onbellek = JSON.parse(localStorage.getItem('gm_tara_onbellek') || 'null'); } catch (e) { /* */ }
-            if (!zorla && onbellek && onbellek.imza === imza && onbellek.adet === 0) { _bekleyen = []; bekleyenCiz(); yaz(`Resmî kaynakla fark yok. Son kaynak çekimi: ${new Date(_kaynak.ayna.tarih).toLocaleString('tr-TR')}.`); return; }
+            let onbellek = null; try { onbellek = JSON.parse(localStorage.getItem(KEY_TARA) || 'null'); } catch (e) { /* */ }
+            if (!zorla && onbellek && onbellek.imza === imza && onbellek.adet === 0) { _bekleyen = []; bekleyenCiz(); yaz(`Resmî kaynakla fark yok (maddeler ve ekler). Son kaynak çekimi: ${new Date(_kaynak.ayna.tarih).toLocaleString('tr-TR')}.` + (onbellek.ekNotu || '')); return; }
             yaz('Resmî metinler veritabanıyla karşılaştırılıyor…');
             const yoksay = yoksayOku(), sonuc = [], liste = _kaynak.liste.filter(k => k.ayna && k.ayna.slug);
-            let sira = 0, hata = 0;
+            let sira = 0, hata = 0; const ekSorun = [];
             const isci = async () => {
                 while (sira < liste.length) {
                     const k = liste[sira++];
                     try {
                         const metin = await kaynakMetniGetir(k.ayna.slug);
-                        const r = onizlemeUret({ rol: 'ana', ad: k.ad, metin }, a => { const i = MP.findRegulationIndex(mevzuatDB, a); return i >= 0 ? mevzuatDB[i] : null; });
-                        if (r.hata || !r.o || !r.o.degisiklikVar || !r.o.diff) continue;
-                        const im = kisaHash(MP.normName(k.ad) + '|' + kisaHash(metin));
+                        const harici = [], eksik = [];
+                        for (const e of (k.ayna.ekler || [])) {
+                            if (!e.slug) { eksik.push(`${e.dosya}: ${e.durum || 'alınamadı'}`); continue; }
+                            harici.push({ dosya: e.dosya, metin: await kaynakMetniGetir(e.slug) });
+                        }
+                        if (eksik.length) ekSorun.push(`${k.ad} (${eksik.join('; ')})`);
+                        const girdi = { rol: 'ana', ad: k.ad, metin, harici }, r = onizlemeUret(girdi, kayitliBul);
+                        if (r.hata || !r.o) { ekSorun.push(`${k.ad} (${r.hata || 'karşılaştırılamadı'})`); continue; }
+                        if (!r.o.diff || (!r.o.degisiklikVar && !(r.o.cakisma || []).length)) { (r.uyarilar || []).filter(u => /ek başlıkları|bulunamayan ek|ek alınamadı/.test(u)).forEach(u => ekSorun.push(`${k.ad} (${u})`)); continue; }
+                        const im = kisaHash(MP.normName(k.ad) + '|' + kisaHash(metin) + harici.map(h => '|' + kisaHash(h.metin)).join(''));
                         if (yoksay[im]) continue;
-                        sonuc.push({ ad: r.o.ad || k.ad, o: r.o, html: r.html, uyarilar: r.uyarilar || [], imza: im });
+                        sonuc.push({ ad: r.o.ad || k.ad, o: r.o, html: r.html, uyarilar: r.uyarilar || [], imza: im, girdi });
                     } catch (e) { hata++; }
                 }
             };
             await Promise.all([isci(), isci(), isci(), isci(), isci()]);
             sonuc.sort((a, b) => a.ad.localeCompare(b.ad, 'tr'));
             _bekleyen = sonuc; bekleyenCiz();
-            if (!hata) { try { localStorage.setItem('gm_tara_onbellek', JSON.stringify({ imza, adet: sonuc.length })); } catch (e) { /* */ } }
-            yaz((sonuc.length ? `${sonuc.length} mevzuatta resmî kaynakla fark var. İnceleyip onayladıklarınızı uygulayın.` : 'Resmî kaynakla fark yok; her şey güncel.') + ` Son kaynak çekimi: ${new Date(_kaynak.ayna.tarih).toLocaleString('tr-TR')}.` + (hata ? ` (${hata} metin alınamadı.)` : ''));
+            const ekNotu = ekSorun.length ? ` Elle kontrol edin: ${ekSorun.join(' · ')}.` : '';
+            if (!hata) { try { localStorage.setItem(KEY_TARA, JSON.stringify({ imza, adet: sonuc.length, ekNotu })); } catch (e) { /* */ } }
+            yaz((sonuc.length ? `${sonuc.length} mevzuatta resmî kaynakla fark var. İnceleyip onayladıklarınızı uygulayın.` : hata || ekSorun.length ? 'Karşılaştırılabilen metinlerde fark yok.' : 'Resmî kaynakla fark yok; maddeler ve ekler güncel.') + ` Son kaynak çekimi: ${new Date(_kaynak.ayna.tarih).toLocaleString('tr-TR')}.` + (hata ? ` (${hata} mevzuatın metni alınamadı; yeniden tarayın.)` : '') + ekNotu);
         } catch (e) { yaz('Kontrol yapılamadı: ' + e.message); }
         finally { _taraniyor = false; bekleyenArayuzGuncelle(); }
     };
@@ -1111,7 +1163,7 @@
         try {
             const ozet = await uygulaToplu(secilen.map(x => x.o), 'Resmî kaynak (mevzuat.gov.tr) — kullanıcı onayıyla ' + new Date().toLocaleDateString('tr-TR'));
             _bekleyen = _bekleyen.filter(x => !secilen.includes(x)); bekleyenCiz(); bekleyenArayuzGuncelle();
-            try { localStorage.removeItem('gm_tara_onbellek'); } catch (e) { /* */ }
+            try { localStorage.removeItem(KEY_TARA); } catch (e) { /* */ }
             document.getElementById('gmBekleyenDurum').innerHTML = `<div class="gm-ok"><i class="ik ik-onay"></i> Uygulandı: ${esc(ozet)}. Tüm cihazlarda geçerli olması için aşağıdaki «GitHub'a gönder ve yedekle» bölümünü kullanın.</div>`;
         } catch (e) { alert('Uygulanamadı: ' + e.message); btn.disabled = false; }
     };

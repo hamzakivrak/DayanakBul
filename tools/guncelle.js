@@ -216,23 +216,13 @@ async function main() {
         }
         const yeni = P.parseMevzuatText(k.ad + '.txt', metin);
         if (!yeni.maddeler.length) { rows.push({ ad: k.ad, durum: '⚠ Atlandı: madde ayrıştırılamadı', detay: 'Sayfa biçimi beklenenden farklı.' }); continue; }
-        // Ayrı belge olarak indirilen ekler (Word/zip) numaralarına göre ayrıştırılıp eklenir; sayfadaki aynı numaralı ek önceliklidir.
-        const sayfadakiEkler = yeni.ekler || [];
-        const sayfaAnahtarlari = new Set(sayfadakiEkler.map(P.ekAnahtar));
-        let hariciEkler = [];
-        for (const t of hariciEkMetinleri) {
-            const p = P.parseMevzuatText('ek.txt', t);
-            if (p.ekler.length && p.ekler.length <= 40) hariciEkler = hariciEkler.concat(p.ekler.filter(e => !sayfaAnahtarlari.has(P.ekAnahtar(e))));
-        }
+        // Ayrı belge olarak indirilen ekler (Word/zip) numaralarına göre ayrıştırılıp eklenir; kurallar parser.js › ekleriBirlestir (uygulamayla aynı).
+        const harici = hariciEkMetinleri.map((t, i) => ({ dosya: 'ek belgesi ' + (i + 1), ekler: P.parseMevzuatText('ek.txt', t).ekler })).filter(h => h.ekler.length <= 60);
         if (eski) {
             yeni.mevzuat_adi = eski.mevzuat_adi; yeni.mevzuat_turu = eski.mevzuat_turu; yeni.dayanak_kanun = eski.dayanak_kanun;
             if (eski.mevzuat_no && !yeni.mevzuat_no) yeni.mevzuat_no = eski.mevzuat_no;
-            // Sayfada/ayrı belgede bulunmayan mevcut ekler KORUNUR; bulunanlar (aynı numaralıysa) güncellenir.
-            const taban = P.deepCopy(yeni); taban.ekler = P.deepCopy(eski.ekler || []);
-            yeni.ekler = P.mergeEkler(taban, sayfadakiEkler.concat(hariciEkler)).ekler;
-        } else if (hariciEkler.length) {
-            yeni.ekler = P.mergeEkler(yeni, hariciEkler).ekler;
         }
+        yeni.ekler = P.ekleriBirlestir(yeni, eski, harici, { koru: true }).ekler;
 
         let d = null;
         if (eski) {

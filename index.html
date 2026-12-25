@@ -868,11 +868,13 @@
                     bagli = "Madde: 7(3), ";
                 }
 
+                const ilkParca = chunks.length;
                 if(ek.metin) chunks.push({ metin: ek.metin, dayanak: `(${kDayanak}${mName}, ${bagli}${ek.ek_no})` });
                 if(ek.maddeler) ek.maddeler.forEach(mad => {
                     if(mad.metin) chunks.push({ metin: mad.metin, dayanak: `(${kDayanak}${mName}, ${bagli}${ek.ek_no}, Madde: ${mad.madde_no})` });
                     if(mad.bentler) mad.bentler.forEach(ben => chunks.push({ metin: ben.metin, dayanak: `(${kDayanak}${mName}, ${bagli}${ek.ek_no}, Madde: ${mad.madde_no} ${ben.bent_harfi})` }));
                 });
+                if (/^\(.*Mülga/.test(ek.baslik || '')) chunks.slice(ilkParca).forEach(c => { c.dusuk = true; });   // yürürlükten kalkmış ek dayanak olarak önerilmesin
             });
         }
         chunks.forEach(c => { c.metin = String(c.metin).replace(/^\s*[-–—]\s+/, '').trim(); });   // "8. - İşyerinin…" satırlarındaki ayraç
