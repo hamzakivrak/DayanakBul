@@ -224,6 +224,9 @@ async function main() {
         }
         yeni.ekler = P.ekleriBirlestir(yeni, eski, harici, { koru: true }).ekler;
 
+        const kusku = P.yapiDenetle(yeni);   // cümlenin ek başlığı sanılması gibi ayrıştırma hataları kendiliğinden uygulanmaz
+        if (kusku.length) { rows.push({ ad: k.ad, durum: '⚠ Atlandı: ayrıştırma kuşkulu', detay: kusku.join(' ') }); log('  ⚠ ayrıştırma kuşkulu: ' + kusku.join(' ')); continue; }
+
         let d = null;
         if (eski) {
             d = P.diffRegulations(eski, yeni);

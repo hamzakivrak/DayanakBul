@@ -37,8 +37,17 @@
         // "(Değişik:RG-18/12/2014-29209) EK-7" gibi, başında değişiklik notu olan ek başlıkları. Satırda ek numarasından başka
         // bir şey olmamalı: "(1) (Değişik:…) EK-III’te bulunan…" gibi hüküm cümleleri başlık sayılmaz. Not, başlık alanında saklanır.
         const notluEkRegex = /^(?:T\.C\.\s*)?((?:\((?:Değişik|Ek|Mülga|Bu değişiklik)[^()]*\)\s*)+)EK\s*[-:–—]?\s*([0-9]+[a-zA-Z]?|[IVX]+)\s*$/i;
-        const ekEsles = l => { const m = l.match(ekRegex); if (m) return m; const n = l.match(notluEkRegex); return n ? [n[0], n[2], n[1].trim()] : null; };
+        // Ek numarasından sonra küçük harfle ya da virgülle süren satır başlık değil cümledir:
+        // "Ek 3 üncü maddede belirtilen…", "Ek ve Değişiklik Getiren…" (EK-V + "e"), "Ek-2 ve Ek-3'te…", "Ek 1, 2 ve 3…"
+        const cumleDevami = s => /^\s*(?:\p{Ll}|,)/u.test(s || '') && !/tıklay/i.test(s);   // "Ek-5 için tıklayınız." gerçek ekin bağlantı satırıdır
+        const ekEsles = l => { const m = l.match(ekRegex); if (m && !cumleDevami(m[3] !== undefined ? m[3] : m[2])) return m; if (m) return null; const n = l.match(notluEkRegex); return n ? [n[0], n[2], n[1].trim()] : null; };
 
+        // Metnin sonundaki değişiklik tarihçesi ("… EK VE DEĞİŞİKLİK GETİREN MEVZUATIN YÜRÜRLÜĞE GİRİŞ TARİHİNİ GÖSTERİR LİSTE"):
+        // içindeki "Geçici Madde 10" gibi satırlar madde değil, tablo hücresidir
+        const tarihceMi = l => /EK\s+VE\s+DE[ĞG][İi]Ş[İi]KL[İi]K\s+GET[İi]REN\s+(?:MEVZUAT|YÖNETMEL)/iu.test(l);
+        let tarihce = false;
+        // "Madde 10-e’de öngörüldüğü gibi…": madde başlangıcı değil, atıfla başlayan cümle satırı
+        const atifCumlesi = r => /^(?:\p{Ll}?[\d.]*|\p{Ll}+\d[\d.]*)[’'‘]\p{Ll}/u.test(r || '') || /^\p{Ll}\d*(?:\/[ivx]+)?(?:,|\s+(?:ve|ila|veya|ile)\s)/u.test(r || '');   // "Madde 21-b1/iii, Madde…"
         // "Geçici Madde 1", "Ek Madde 2": numarası ana maddelerle karışmasın diye "Geçici 1" / "Ek 2" olarak tutulur
         const ozelMaddeRegex = /^(GE[ÇC][İIiı]C[İIiı]|EK)\s+MADDE\s*(\d+)\s*[-:–—]*\s*(.*)/i;
 
@@ -53,8 +62,9 @@
             const dolu = [];
             for (let i = 0; i < lines.length; i++) {
                 const l = lines[i].trim(); if (!l) continue;
-                if (ekEsles(l)) break;                              // ekler ana madde düzeninde değildir
-                if ((maddeRegex.test(l) || ozelMaddeRegex.test(l)) && dolu.length) {
+                if (ekEsles(l) || tarihceMi(l)) break;              // ekler ana madde düzeninde değildir
+                const mb = l.match(maddeRegex);
+                if (((mb && !atifCumlesi(mb[2])) || ozelMaddeRegex.test(l)) && dolu.length) {
                     let k = dolu.length - 1; const al = [];
                     if (baslikOlur(lines[dolu[k]])) {
                         al.unshift(dolu[k--]);
@@ -134,8 +144,10 @@
                 continue; 
             }
 
-            let maddeMatch = line.match(maddeRegex);
-            if (!maddeMatch && !isInEk) {
+            if (tarihceMi(line)) tarihce = true;
+            let maddeMatch = tarihce && !isInEk ? null : line.match(maddeRegex);
+            if (maddeMatch && !isInEk && atifCumlesi(maddeMatch[2])) maddeMatch = null;
+            if (!maddeMatch && !isInEk && !tarihce) {
                 const oz = line.match(ozelMaddeRegex);
                 if (oz) maddeMatch = [oz[0], (/^EK/i.test(oz[1]) ? 'Ek ' : 'Geçici ') + oz[2], oz[3]];
             }
@@ -593,7 +605,21 @@
         return out;
     }
 
+    // Ayrıştırma sonucunun akla yatkınlığı: cümlenin ek/madde başlığı sanılması gibi hataları yakalar. Boş dizi = sorun yok.
+    function yapiDenetle(mev) {
+        const u = [], ekler = mev.ekler || [], mad = mev.maddeler || [];
+        const duz = x => JSON.stringify(x || '');
+        ekler.forEach(e => {
+            if (/^\s*(?:\p{Ll}|,)/u.test(e.baslik || '') && !/tıklay/i.test(e.baslik)) u.push(`${e.ek_no}: başlığı bir cümlenin devamı gibi görünüyor ("${String(e.baslik).slice(0, 50)}…").`);
+        });
+        const yurutme = /hükümlerini[^."]{0,140}yürütür/i;
+        if (ekler.length && !mad.some(m => yurutme.test(duz(m)))) { const e = ekler.find(x => yurutme.test(duz(x))); if (e) u.push(`${e.ek_no}: içinde yürütme maddesi var; ana metin yanlışlıkla ek sayılmış olabilir.`); }
+        ekler.forEach(e => { if (/GEÇİCİ MADDE \d+\s*[-–—]/i.test(duz(e))) u.push(`${e.ek_no}: içinde geçici madde var; ana metin yanlışlıkla ek sayılmış olabilir.`); });
+        return u;
+    }
+
     return {
+        yapiDenetle: yapiDenetle,
         normalizeEkNo: normalizeEkNo, parseMevzuatText: parseMevzuatText,
         htmlToText: htmlToText, extractTables: extractTables,
         diffRegulations: diffRegulations, diffOzet: diffOzet, wordDiffHtml: wordDiffHtml,

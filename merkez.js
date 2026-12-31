@@ -709,6 +709,7 @@
             }
         } catch (e) { return hata('Ayrıştırma hatası: ' + esc(e.message)); }
         if (g.mevzuatNo && o.mod !== 'tablo') o.mevzuat_no = g.mevzuatNo;
+        try { if (o && o.sonuc && MP.yapiDenetle) MP.yapiDenetle(o.sonuc).forEach(x => uyarilar.push('Ayrıştırma kuşkusu — ' + x + ' Uygulamadan önce kontrol edin.')); } catch (e) { /* */ }
         return { o, html, uyarilar };
     }
 

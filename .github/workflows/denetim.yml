@@ -1,0 +1,14 @@
+name: Ayrıştırıcı denetimi
+# Ayrıştırıcı ya da mevzuat veritabanı değişince bilinen tuzakları yeniden dener; kalırsa GitHub e-posta ile bildirir.
+on:
+  push:
+    paths: ['parser.js', 'mevzuat_veritabani.json', 'test/**']
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  denetim:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: node test/parser_testi.js
