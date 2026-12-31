@@ -1,4 +1,4 @@
-const CACHE_NAME = "isg-cache-v39";
+const CACHE_NAME = "isg-cache-v40";
 // Göreli adresler: uygulama hangi depo/klasör adıyla yayınlanırsa yayınlansın çalışır
 const urlsToCache = [
   "./",
@@ -33,6 +33,8 @@ self.addEventListener("activate", (e) => {
 
 self.addEventListener("fetch", (e) => {
   const u = e.request.url;
+  // GitHub'a yazma ve diğer sitelere giden istekler tarayıcıya bırakılır; araya girilmez
+  if (e.request.method !== "GET" || new URL(u).origin !== self.location.origin) return;
   // Veri dosyaları HER ZAMAN buluttan (güncel mevzuat için önbelleğe alınmaz)
   if (/mevzuat_veritabani\.json|periyodik_tablolar\.json|ipc_tablosu\.json|guncelleme_gunlugu\.json|MevzuatText\.zip/.test(u)) {
     e.respondWith(fetch(e.request, { cache: "no-store" }));

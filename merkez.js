@@ -21,7 +21,7 @@
         const v = await idbKV('readonly', s => s.get(KEY_YEREL));
         return Array.isArray(v) ? v : [];
     };
-    async function yerelKaydet(list) { await idbKV('readwrite', s => s.put(list, KEY_YEREL)); }
+    async function yerelKaydet(list) { await idbKV('readwrite', s => s.put(list, KEY_YEREL)); gmGhDurum(); }
 
     // Bir kaydın sonucunu üretir (hem uygulama anında hem yeniden yüklemede aynı kod çalışır)
     function kayitSonucu(eski, rec) {
@@ -154,7 +154,7 @@
     #gmModal .gm-help { font-size: 0.85rem; color: var(--text-muted); background: var(--soft); border-left: 4px solid var(--primary); padding: 10px 12px; border-radius: 6px; margin: 6px 0 10px; line-height: 1.55; }
     #gmModal .gm-radios label { display: block; padding: 6px 0; font-size: 0.9rem; cursor: pointer; }
     #gmModal .gm-actions { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
-    #gmModal .gm-actions .btn { flex: 1; min-width: 150px; }
+    #gmModal .gm-actions .btn { flex: 1 1 150px; min-width: 0; overflow-wrap: anywhere; }
     #gmModal .gm-box-fark { margin-top: 12px; border: 1px solid var(--border); border-radius: 8px; padding: 10px 12px; font-size: 0.88rem; line-height: 1.6; }
     #gmModal .gm-uyari { background: var(--warn-soft); color: var(--warn); border: 1px solid var(--warn); padding: 8px 10px; border-radius: 6px; margin: 8px 0; font-weight: 600; }
     #gmModal .gm-hata { background: var(--danger-soft); color: var(--danger); border: 1px solid var(--danger); padding: 8px 10px; border-radius: 6px; margin: 8px 0; font-weight: 600; }
@@ -1010,7 +1010,38 @@
         async function yaz(yol, icerik, sha, mesaj) {
             const r = await fetch(url(yol), { method: 'PUT', headers: bas({ Accept: 'application/vnd.github+json', 'Content-Type': 'application/json' }), body: JSON.stringify({ message: mesaj, content: b64(icerik), ...(sha ? { sha } : {}) }) });
             if (r.status === 409 || r.status === 422) throw new Error(yol + ' bu arada değişmiş (çakışma). Birkaç saniye sonra tekrar deneyin.');
-            if (!r.ok) throw new Error(yol + ' yazılamadı (' + r.status + ')');
+            if (r.ok) return;
+            await yedekYoldanYaz(yol, icerik, sha, mesaj, r.status);
+        }
+        const api = async (yol, yontem, govde) => {
+            const r = await fetch(`https://api.github.com/repos/${repo}${yol}`, { method: yontem || 'GET', headers: bas({ Accept: 'application/vnd.github+json', ...(govde ? { 'Content-Type': 'application/json' } : {}) }), cache: 'no-store', ...(govde ? { body: JSON.stringify(govde) } : {}) });
+            const j = await r.json().catch(() => ({}));
+            if (!r.ok) { const h = new Error(j.message || ''); h.durum = r.status; throw h; }
+            return j;
+        };
+        // Büyük dosyada doğrudan yazma reddedilirse: önce token sınanır, geçerliyse Git veri arayüzüyle (blob → ağaç → commit) yazılır
+        async function yedekYoldanYaz(yol, icerik, sha, mesaj, ilkDurum) {
+            let depo;
+            try { depo = await api(''); await api('/contents/' + yol); } catch (e) {
+                if (e.durum === 401) throw new Error('GitHub token geçersiz ya da süresi dolmuş (401). GitHub\'da yeni token oluşturup yukarıdaki kutuya yapıştırın ve yeniden gönderin. Değişiklikleriniz bu cihazda duruyor.');
+                throw new Error(`${yol} yazılamadı (${ilkDurum}); GitHub'a bağlanılamadı (${e.durum || e.message}). Biraz sonra yeniden deneyin.`);
+            }
+            if (depo.permissions && depo.permissions.push === false) throw new Error('Bu token\'ın depoya yazma izni yok. Token ayarında "Contents: Read and write" seçin.');
+            out.innerHTML = '<div class="gm-box-fark">Doğrudan yazma kabul edilmedi, ikinci yoldan gönderiliyor…</div>';
+            let adim = 'dosya';
+            try {
+                const blob = await api('/git/blobs', 'POST', { content: b64(icerik), encoding: 'base64' });
+                adim = 'dal'; const dal = depo.default_branch || 'main', ref = await api('/git/ref/heads/' + dal), ust = ref.object.sha;
+                const simdiki = await api('/contents/' + yol + '?ref=' + ust).catch(e => { if (e.durum === 404) return {}; throw e; });
+                if ((simdiki.sha || undefined) !== (sha || undefined)) { const h = new Error('çakışma'); h.cakisma = true; throw h; }
+                adim = 'commit'; const c = await api('/git/commits/' + ust);
+                const agac = await api('/git/trees', 'POST', { base_tree: c.tree.sha, tree: [{ path: yol, mode: '100644', type: 'blob', sha: blob.sha }] });
+                const yeni = await api('/git/commits', 'POST', { message: mesaj, tree: agac.sha, parents: [ust] });
+                adim = 'dal güncelleme'; await api('/git/refs/heads/' + dal, 'PATCH', { sha: yeni.sha, force: false });
+            } catch (e) {
+                if (e.cakisma || e.durum === 409 || e.durum === 422) throw new Error(yol + ' bu arada değişmiş (çakışma). Birkaç saniye sonra tekrar deneyin.');
+                throw new Error(`${yol} yazılamadı (${ilkDurum}; ikinci yol, ${adim} adımı: ${e.durum || ''} ${e.message}). Token geçerli görünüyor; "Contents: Read and write" iznini denetleyin.`);
+            }
         }
         try {
             // 1) veritabanı: depodaki güncel sürümün üstüne kayıtlar
